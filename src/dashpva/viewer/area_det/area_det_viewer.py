@@ -434,6 +434,8 @@ class DiffractionImageWindow(BaseWindow):
         self._corner_grip = _CornerGrip(self.start_live_view, self._grip_press, self._grip_move)
         self._corner_grip.hide()
         self.start_live_view.installEventFilter(self)
+        # Reset the PV box to neutral styling when the user starts editing it.
+        self.pv_prefix.installEventFilter(self)
         # Clamp the profile thickness up to at least the toggle button's themed
         # width so the left plot and the button line up in column 0 from the start
         # (idle) — not only after the grip is dragged during live view. Deferred
@@ -1353,6 +1355,10 @@ class DiffractionImageWindow(BaseWindow):
         try:
             lower = message.lower()
             done = ('ready' in lower) or ('error' in lower) or ('done' in lower)
+            if level == "error":
+                self._set_pv_status("error")
+            elif 'ready' in lower:
+                self._set_pv_status("ok")
             if self._pv_pollers_spinner is not None and self._pv_pollers_label is not None:
                 if done:
                     self._pv_pollers_spinner.hide()
@@ -2231,6 +2237,15 @@ class DiffractionImageWindow(BaseWindow):
         self.is_connected.style().unpolish(self.is_connected)
         self.is_connected.style().polish(self.is_connected)
 
+    def _set_pv_status(self, status: str) -> None:
+        """Color the PV input box by connection status ("ok"/"error"/"editing").
+
+        Colors live in theme.qss via the pvStatus property; "editing" clears it.
+        """
+        self.pv_prefix.setProperty("pvStatus", status if status != "editing" else "")
+        self.pv_prefix.style().unpolish(self.pv_prefix)
+        self.pv_prefix.style().polish(self.pv_prefix)
+
     def update_pv_prefix(self) -> None:
         self._input_channel = self.pv_prefix.text()
     
@@ -2321,6 +2336,9 @@ class DiffractionImageWindow(BaseWindow):
     def eventFilter(self, obj, event):
         if obj is self.start_live_view and event.type() == QEvent.Resize:
             self._reposition_grip()
+        elif obj is self.pv_prefix and event.type() in (
+                QEvent.FocusIn, QEvent.MouseButtonDblClick):
+            self._set_pv_status("editing")
         return super().eventFilter(obj, event)
 
     def _toggle_live_view(self) -> None:

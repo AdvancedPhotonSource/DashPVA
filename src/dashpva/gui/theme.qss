@@ -245,6 +245,10 @@ QLineEdit#pv_prefix {
     min-height: 50px;
     padding: 8px 12px;
 }
+/* Connection-status feedback: red on failed connect, green on success,
+   neutral (no rule) while editing. Driven by the pvStatus dynamic property. */
+QLineEdit#pv_prefix[pvStatus="error"] { border: 2px solid $ERROR; }
+QLineEdit#pv_prefix[pvStatus="ok"]    { border: 2px solid $SUCCESS; }
 QLabel#pv_label {
     font-size: $FONT_LARGE;
 }
