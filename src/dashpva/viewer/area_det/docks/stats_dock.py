@@ -94,9 +94,11 @@ class StatsDock(BaseDock):
         layout.addRow(QLabel("Set Max Intensity:"), self.max_setting_val)
 
         self.chk_autoscale = QCheckBox("Autoscale (sampled 5%-95%)")
+        self.chk_autoscale.setObjectName("chk_autoscale")
         layout.addRow(self.chk_autoscale)
 
         self.chk_threshold = QCheckBox("Auto threshold:")
+        self.chk_threshold.setObjectName("chk_threshold")
         self.lbl_threshold_range = QLabel("0 to 0")
         layout.addRow(self.chk_threshold, self.lbl_threshold_range)
 

@@ -81,16 +81,22 @@ class ImageDock(BaseDock):
 
         self.log_image    = QCheckBox("Log Image")
         self.freeze_image = QCheckBox("Freeze Image")
+        self.log_image.setObjectName("log_image")
+        self.freeze_image.setObjectName("freeze_image")
         layout.addRow(self.log_image, self.freeze_image)
 
         self.chk_transpose = QCheckBox("Transpose Image")
         self.display_rois  = QCheckBox("Show ROIs")
+        self.chk_transpose.setObjectName("chk_transpose")
+        self.display_rois.setObjectName("display_rois")
         self.display_rois.setChecked(True)
         layout.addRow(self.chk_transpose, self.display_rois)
 
         order_row = QHBoxLayout()
         self.rbtn_C = QRadioButton("C")
+        self.rbtn_C.setObjectName("rbtn_C")
         self.rbtn_F = QRadioButton("Fortran")
+        self.rbtn_F.setObjectName("rbtn_F")
         self.rbtn_F.setChecked(True)
         self._pixel_order_group = QButtonGroup(container)
         self._pixel_order_group.addButton(self.rbtn_C)
@@ -102,6 +108,7 @@ class ImageDock(BaseDock):
 
         self.rotate90degCCW = QPushButton("Rotate 90° CCW")
         self.stop_hkl = QCheckBox("Stop HKL")
+        self.stop_hkl.setObjectName("stop_hkl")
         layout.addRow(self.rotate90degCCW, self.stop_hkl)
 
         self.setWidget(container)

@@ -194,8 +194,8 @@ class _RoiStatsWindow(QDialog):
 
 class DiffractionImageWindow(BaseWindow):
     dock_state_version = _DOCK_STATE_VERSION
-    #: Set from the launch channel each run; restoring it would override that.
-    persist_input_skip = {"pv_prefix"}
+    #: pv_prefix comes from the launch channel; freeze/stop-HKL always start off.
+    persist_input_skip = {"pv_prefix", "freeze_image", "stop_hkl"}
 
     hkl_data_updated = pyqtSignal(bool)
     # Emitted from the ROI/Stats connection thread so update_status can run on
@@ -444,8 +444,8 @@ class DiffractionImageWindow(BaseWindow):
         self._analysis_menu.addAction("HKL 3D Viewer", self._launch_hkl3d)
         self._analysis_menu.addAction("2D Scan Visualization", self._launch_scan_view)
         self.btn_analysis_window.setMenu(self._analysis_menu)
-        self.rbtn_C.clicked.connect(self.c_ordering_clicked)
-        self.rbtn_F.clicked.connect(self.f_ordering_clicked)
+        self.rbtn_C.toggled.connect(lambda on: on and self.c_ordering_clicked())
+        self.rbtn_F.toggled.connect(lambda on: on and self.f_ordering_clicked())
         self.rotate90degCCW.clicked.connect(self.rotation_count)
         self.log_image.clicked.connect(self.update_image)
         self.log_image.clicked.connect(self.reset_first_plot)
