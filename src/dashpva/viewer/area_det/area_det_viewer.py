@@ -28,7 +28,6 @@ import pyqtgraph as pg
 from epics import PV, ca, caget, camonitor
 from PyQt5 import uic
 from PyQt5.QtCore import (
-    QByteArray,
     QEvent,
     QPointF,
     QSettings,
@@ -195,10 +194,9 @@ class _RoiStatsWindow(QDialog):
 
 
 class DiffractionImageWindow(BaseWindow):
-    #: Opt out of BaseWindow's store while this viewer still restores its own
-    #: area_det_* keys in __init__ -- both running would restore twice, the
-    #: second from an empty key. Dropped when it migrates onto the shared store.
-    persist_state = False
+    dock_state_version = _DOCK_STATE_VERSION
+    #: Set from the launch channel each run; restoring it would override that.
+    persist_input_skip = {"pv_prefix"}
 
     hkl_data_updated = pyqtSignal(bool)
     # Emitted from the ROI/Stats connection thread so update_status can run on
@@ -214,15 +212,7 @@ class DiffractionImageWindow(BaseWindow):
                          viewer_name='AreaDetector2D',
                          visible_actions=['Windows', 'Documentation'])
         self.setWindowTitle('DashPVA')
-        saved_geom = _settings().value("area_det_window_geom", QByteArray(), type=QByteArray)
-        if not saved_geom.isEmpty():
-            try:
-                self.restoreGeometry(saved_geom)
-                avail = self.screen().availableGeometry()
-                if self.width() > avail.width() or self.height() > avail.height():
-                    self.resize(min(self.width(), avail.width()), min(self.height(), avail.height()))
-            except Exception:
-                pass
+        self.restore_geometry()
         self.show()
         self.reader = None
         self.image = None
@@ -518,14 +508,6 @@ class DiffractionImageWindow(BaseWindow):
         self.beam_fit_dock  = BeamFitDock(main_window=self, show=False)
 
         self._apply_default_layout()
-        # Restore the user's last layout if one was saved; falls through to
-        # the defaults applied above on any failure.
-        saved_state = _settings().value("area_det_dock_state", QByteArray(), type=QByteArray)
-        if not saved_state.isEmpty():
-            try:
-                self.restoreState(saved_state, _DOCK_STATE_VERSION)
-            except Exception:
-                pass
 
         # Mask dock widgets
         self.lbl_mask_info        = self.mask_dock.lbl_mask_info
@@ -622,7 +604,7 @@ class DiffractionImageWindow(BaseWindow):
         self.beam_fit_dock.hide()
 
     def _reset_layout(self) -> None:
-        _settings().remove("area_det_dock_state")
+        self._qsettings().remove("dock_state")
         geom = self.saveGeometry()
         for d in (self.stats_dock, self.mask_dock, self.image_dock,
                   self.mouse_pos_dock, self.roi_dock, self.analysis_dock,
@@ -2710,9 +2692,6 @@ class DiffractionImageWindow(BaseWindow):
             event.ignore()
             return
         try:
-            s = _settings()
-            s.setValue("area_det_dock_state", self.saveState(_DOCK_STATE_VERSION))
-            s.setValue("area_det_window_geom", self.saveGeometry())
             self._save_manual_rois()
         except Exception:
             pass
