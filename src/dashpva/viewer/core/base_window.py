@@ -62,6 +62,7 @@ from dashpva.gui.change_review_dialog import ChangeReviewDialog
 from dashpva.utils.log_manager import LogManager, get_default_manager
 
 #from dashpva.database import DatabaseInterface
+from dashpva.viewer.core.remote_control import attach_remote_control
 from dashpva.viewer.documentation.dialog import DocumentationDialog
 
 #di = DatabaseInterface()
@@ -189,6 +190,7 @@ class BaseWindow(QMainWindow):
 
         if self.persist_state:
             QTimer.singleShot(0, self._restore_on_start)
+        QTimer.singleShot(0, self._start_remote_control)
 
     def load_ui(self):
         """Load the UI file for this window."""
@@ -1079,8 +1081,22 @@ class BaseWindow(QMainWindow):
         if thread is not None and thread.isRunning():
             thread.quit()
             thread.wait()
+        if getattr(self, "_remote_control", None) is not None:
+            self._remote_control.stop()
         self.save_layout()
         event.accept()
+
+    def remote_commands(self) -> dict:
+        """Commands the MCP server may run on this window, as ``{name: callable}``; empty disables it."""
+        return {}
+
+    def _start_remote_control(self) -> None:
+        commands = self.remote_commands()
+        if not commands:
+            return
+        self._remote_control = attach_remote_control(self, commands)
+        if self._remote_control is None:
+            self.logger.warning("Remote control socket unavailable")
 
     def save_checkable_state(self, settings, widget, key: str) -> None:
         """Persist a checkable widget's checked state (e.g. a collapsible section)."""

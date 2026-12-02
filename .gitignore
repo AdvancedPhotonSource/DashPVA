@@ -29,3 +29,6 @@ dashpva.db
 .dashpva_locator
 logs/
 .ruff_cache/
+
+# MCP remote-control sockets
+.remote_control/

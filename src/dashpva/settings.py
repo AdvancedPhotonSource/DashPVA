@@ -403,6 +403,9 @@ DOCK_STATE_VERSION: int = 1
 SESSION_RESTORE_MAX_BYTES: int = 2 * 1024 ** 3
 # Delay before reopening the last session's files, so the window paints first (ms)
 SESSION_RESTORE_DELAY_MS: int = 300
+# User-only local sockets that let the MCP server drive open viewers
+REMOTE_CONTROL_DIR: Path = PROJECT_ROOT / '.remote_control'
+REMOTE_CONTROL_TIMEOUT_SECONDS: float = 30.0
 
 # Internal state
 _locator_internal: Optional[Union[int, str]] = None
