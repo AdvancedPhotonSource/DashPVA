@@ -6,9 +6,11 @@ import threading
 import pytest
 from PyQt5.QtCore import QCoreApplication, QObject
 
-import dashpva.settings as app_settings
-from dashpva.mcp.server import _running_viewers, _send
-from dashpva.viewer.core.remote_control import (
+pytest.importorskip("mcp")
+
+import dashpva.settings as app_settings  # noqa: E402
+from dashpva.mcp.server import _running_viewers, _send  # noqa: E402
+from dashpva.viewer.core.remote_control import (  # noqa: E402
     RemoteControlServer,
     attach_remote_control,
 )

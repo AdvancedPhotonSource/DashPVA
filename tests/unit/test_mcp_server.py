@@ -6,8 +6,11 @@ from types import SimpleNamespace
 
 import h5py
 import numpy as np
+import pytest
 
-from dashpva.mcp.server import (
+pytest.importorskip("mcp")
+
+from dashpva.mcp.server import (  # noqa: E402
     _get_active_config,
     _get_profile_config,
     _get_profiles,

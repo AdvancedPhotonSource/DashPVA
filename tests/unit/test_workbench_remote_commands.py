@@ -8,9 +8,11 @@ import pytest
 from PyQt5.QtCore import QCoreApplication, QEvent, QSettings
 from PyQt5.QtWidgets import QApplication
 
-import dashpva.settings as app_settings
-from dashpva.utils.volume_io import save_volume
-from dashpva.viewer.workbench.workbench import WorkbenchWindow
+pytest.importorskip("pyvista")
+
+import dashpva.settings as app_settings  # noqa: E402
+from dashpva.utils.volume_io import save_volume  # noqa: E402
+from dashpva.viewer.workbench.workbench import WorkbenchWindow  # noqa: E402
 
 
 @pytest.fixture(scope="module")
