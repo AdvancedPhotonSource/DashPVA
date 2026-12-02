@@ -96,6 +96,8 @@ from ssrl_xrd_tools.io.image import load_mask, read_image
 import dashpva.settings as app_settings
 from dashpva.gui import configure_app
 from dashpva.utils.fast_phase_fit import fast_fit, fast_fit_sequence
+from dashpva.viewer.core.remote_control import attach_remote_control
+from dashpva.viewer.phase_fitter_remote_commands import phase_fitter_commands
 
 # --- pvaccess (optional, for live mode) ---
 try:
@@ -514,6 +516,7 @@ class PhaseFitApp(QMainWindow):
             self.txt_pv_address.setText(self._init_pv_address)
 
         self.statusBar().showMessage("Ready. Load data or connect to live stream.")
+        self._remote_control = attach_remote_control(self, phase_fitter_commands(self))
 
     # -----------------------------------------------------------------
     # UI Construction

@@ -82,6 +82,8 @@ import re
 from scipy.interpolate import griddata
 
 from dashpva.gui import configure_app
+from dashpva.hdf_viewer.remote_commands import h5viewer_commands
+from dashpva.viewer.core.remote_control import attach_remote_control
 
 # Configure matplotlib
 plt.rcParams.update({
@@ -548,6 +550,7 @@ class HDF5ImageViewer(QMainWindow):
         self.motor_positions = None
         self.motor_names = []
         self.experiment_name = None
+        self._remote_control = attach_remote_control(self, h5viewer_commands(self))
 
     def load_config(self):
         self.config = {}

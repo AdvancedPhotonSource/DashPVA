@@ -73,6 +73,8 @@ from dashpva.viewer.bayesian.blop_adapter import (
     ObjectiveSpec,
     OptimizerConfig,
 )
+from dashpva.viewer.bayesian.remote_commands import bayesian_commands
+from dashpva.viewer.core.remote_control import attach_remote_control
 
 logger = logging.getLogger(__name__)
 
@@ -1383,6 +1385,7 @@ class BayesianViewer(QtWidgets.QMainWindow):
         self._plots.point_selected.connect(self._on_point_selected)
 
         self._load_initial()
+        self._remote_control = attach_remote_control(self, bayesian_commands(self))
 
     # ------------------------------------------------------------------
     # UI construction

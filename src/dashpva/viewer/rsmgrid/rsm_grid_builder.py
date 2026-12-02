@@ -46,6 +46,8 @@ from dashpva.utils.rsm_gridder import (
     list_monitor_candidates,
     volume_result_to_metadata,
 )
+from dashpva.viewer.core.remote_control import attach_remote_control
+from dashpva.viewer.rsmgrid.remote_commands import rsmgrid_commands
 
 NO_MONITOR = '(none)'
 AXES = ('h', 'k', 'l')
@@ -181,6 +183,7 @@ class RSMGridBuilderDialog(QDialog):
         default_name = f"rsm_volume_{datetime.now().strftime('%Y%m%d_%H%M%S')}.h5"
         self.txt_output_file.setText(str(Path(out_base) / default_name))
         self._update_memory_estimate()
+        self._remote_control = attach_remote_control(self, rsmgrid_commands(self))
 
     # ---------- Helpers ----------
     def _append_log(self, text):
