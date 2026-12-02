@@ -32,6 +32,43 @@ src/dashpva/
   scripts/                # One-off seed scripts
 ```
 
+## Installing DashPVA
+
+When asked to install DashPVA — or when a user pastes the prompt below — follow it step by step. **Ask before every install or system change**, one question at a time, and wait for the answer.
+
+````markdown
+Install DashPVA (https://github.com/AdvancedPhotonSource/DashPVA) on this machine.
+Ask me before every install or change; one question at a time.
+
+1. Check and report what is present: `git --version`, `uv --version`,
+   and any Python 3.11/3.12 (`python3 --version`, `uv python list`).
+2. uv — if missing, ask: "uv is required. Install it with the official
+   installer (`curl -LsSf https://astral.sh/uv/install.sh | sh`)?"
+   If I say no, stop and point me to https://docs.astral.sh/uv/installation/.
+3. Python — DashPVA needs 3.11 or 3.12 (3.13+ unsupported; macOS: exactly 3.12).
+   If none is found, ask: "Let uv install Python 3.12 (`uv python install 3.12`)?
+   It does not touch system Python." Never upgrade or replace system Python.
+4. Location — ask where to clone (default: current directory). Skip cloning if
+   a DashPVA checkout already exists there; then `cd DashPVA`.
+5. Edition — ask which one:
+   - full — streaming + offline analysis + Bayesian (beamline machines)
+   - area-det — detector viewer + live EPICS streaming only
+   - standalone — offline analysis only (no pvapy/EPICS)
+   - bayesian — area-det + blop optimizer (large: pulls torch)
+6. Install — tell me it will deactivate conda for the run, create `.venv`, and
+   symlink `~/.local/bin/DashPVA`, then ask to proceed. Run
+   `bash install.sh --<edition>` (always pass the flag; without it the script
+   waits for interactive input).
+7. PATH — if `DashPVA --help` is not found, ask whether to add
+   `export PATH="$HOME/.local/bin:$PATH"` to my shell rc, or just show me the line.
+8. Report the edition, Python and uv versions, and `DashPVA run` as the launch
+   command. Ask before launching the GUI (it needs a display).
+
+To update later: `bash install.sh --update`.
+````
+
+For development in a worktree, skip `install.sh` (it rewrites the `~/.local/bin` symlink) and run `uv sync --extra full` then `uv run DashPVA --help`; the `dev` group (pytest, ruff) is included by default.
+
 ## Configuration — always use `settings.py`
 
 `src/dashpva/settings.py` is the single source of truth. It resolves constants from the active configuration source, selected by the Workflow dialog (`settings.set_locator()` + `settings.reload()`).
@@ -67,6 +104,8 @@ widget.setProperty("highlight", True)       # → QLabel[highlight="true"] { ...
 The one documented exception is `bayesian_viewer.py`, which applies its own Catppuccin palette intentionally via inline setStyleSheet.
 
 **Input alignment.** All input widgets (`QSpinBox`, `QDoubleSpinBox`, `QLineEdit`, editable combo boxes) must right-align their text — set `alignment` to `Qt::AlignRight|Qt::AlignVCenter` in the `.ui` (QSS cannot align a spin box's editor). Give numeric fields a fixed width too, so the row does not shift as the digit count changes.
+
+**Widget sizing in box layouts.** After adding a widget to a `QVBoxLayout`/`QHBoxLayout` control column, call `layout.setAlignment(widget, Qt.AlignLeft)` so it sizes to its content instead of stretching.
 
 ## HDF5 writing
 
@@ -224,6 +263,15 @@ self.info_dock.raise_()   # bring the default tab forward
 - `segment_name` groups related docks under a Windows submenu (e.g. `"2d"`, `"3d"`, `"analysis"`). Use a consistent name across docks that belong together.
 - Bump the viewer's `_DOCK_STATE_VERSION` whenever the dock set changes (see UI persistence).
 - Use `splitDockWidget` / `tabifyDockWidget` / `resizeDocks` after all docks are created to establish the initial layout.
+
+## Testing
+
+```bash
+uv run pytest tests/unit/test_<feature>.py
+uv run pytest
+```
+
+Qt tests run headless (`tests/conftest.py` sets `QT_QPA_PLATFORM=offscreen`). In a git worktree, prefix with `PYTHONPATH=$PWD/src` — otherwise pytest imports `dashpva` from the main checkout, not the worktree.
 
 ## Linting
 
