@@ -73,6 +73,7 @@ from dashpva.viewer.workbench.docks.info_3d_dock import Info3DDock
 from dashpva.viewer.workbench.docks.roi_calc import ROICalcDock
 from dashpva.viewer.workbench.docks.slice_plane import SlicePlaneDock
 from dashpva.viewer.workbench.managers.roi_manager import ROIManager
+from dashpva.viewer.workbench.remote_commands import workbench_commands
 from dashpva.viewer.workbench.workspace.workspace_2d import Workspace2D
 from dashpva.viewer.workbench.workspace.workspace_3d import Workspace3D
 
@@ -859,6 +860,9 @@ class WorkbenchWindow(BaseWindow):
             except Exception:
                 pass
         super().closeEvent(event)
+
+    def remote_commands(self) -> dict:
+        return workbench_commands(self)
 
     def session_paths(self) -> list:
         """The data tree's loaded files and folders, top to bottom."""
