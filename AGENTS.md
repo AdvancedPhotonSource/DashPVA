@@ -74,33 +74,31 @@ All actual `h5py` write logic lives in `utils/hdf5_writer.py`. `utils/hdf5_handl
 
 Motor positions are written with resolved axis labels (ETA, MU, CHI, PHI) only. Raw PV strings are never stored; PVs without a TOML axis-label mapping are skipped.
 
-## UI persistence — QSettings
+## UI persistence — BaseWindow owns it
 
-Window geometry and dock state are persisted across sessions using `QSettings("DashPVA", "<ViewerName>")`. Use a module-level factory to get the handle:
-
-```python
-from PyQt5.QtCore import QSettings
-
-def _settings() -> QSettings:
-    return QSettings("DashPVA", "Viewer")
-```
-
-Read in `__init__` (after `uic.loadUi`) and write in `closeEvent`:
+`BaseWindow` saves and restores window geometry and dock layout under `QSettings("DashPVA", type(self).__name__)`. It restores after `__init__` finishes and saves in its own `closeEvent`. One persistence owner per window — viewers do not save layout themselves.
 
 ```python
-# restore
-s = _settings()
-if geom := s.value("window_geom"):
-    self.restoreGeometry(geom)
+_DOCK_STATE_VERSION = 3          # module level; bump when this viewer's dock set changes
 
-# save
-def closeEvent(self, event):
-    s = _settings()
-    s.setValue("window_geom", self.saveGeometry())
-    super().closeEvent(event)
+class MyView(BaseWindow):
+    dock_state_version = _DOCK_STATE_VERSION
+
+    def _reset_layout(self):
+        self._qsettings().remove("dock_state")
+
+    def closeEvent(self, event):
+        ...                              # viewer-specific teardown only
+        super().closeEvent(event)        # BaseWindow saves geometry and docks
 ```
 
-For dock layout, bump a module-level `_DOCK_STATE_VERSION` integer whenever the dock set changes — `restoreState` silently rejects mismatched versions.
+**Rules:**
+- Do not call `saveGeometry`/`saveState`/`restoreState` with a private `QSettings` key.
+- Set `dock_state_version` from the viewer's module-level `_DOCK_STATE_VERSION`; bump only the viewer whose docks changed (`restoreState` silently rejects a mismatched version).
+- Always end a viewer's `closeEvent` with `super().closeEvent(event)`.
+- Other viewer data (e.g. saved ROIs) may use `self._qsettings()` with its own key.
+- The Area Detector is the legacy exception (`persist_state = False`, `area_det_*` keys); do not copy it.
+- Moving a viewer onto `BaseWindow` persistence resets its saved layout once — mention it in the PR.
 
 **Seed scripts** — `QSettings` stores UI state only. Application-level defaults (paths, profile JSON blobs, DB sections) are seeded into `dashpva.db` via the scripts in `src/dashpva/scripts/`. If you need to add or change a default value in the database, edit the appropriate seed script there:
 
@@ -222,11 +220,10 @@ self.info_dock.raise_()   # bring the default tab forward
 ```
 
 **Key rules:**
-- A dock owns the logic for its own concern (see *Workbench architecture* above). Compute/format the dock's content inside the dock, pulling shared data via `main_window` forwards — do not put dock-specific logic in the viewer window.
+- A dock owns the logic for its own concern (see *Architecture* above). Compute/format the dock's content inside the dock, pulling shared data via `main_window` forwards — do not put dock-specific logic in the viewer window.
 - `segment_name` groups related docks under a Windows submenu (e.g. `"2d"`, `"3d"`, `"analysis"`). Use a consistent name across docks that belong together.
-- Bump the module-level `_DOCK_STATE_VERSION` integer in the viewer whenever the dock set changes — `restoreState` silently rejects mismatched versions.
+- Bump the viewer's `_DOCK_STATE_VERSION` whenever the dock set changes (see UI persistence).
 - Use `splitDockWidget` / `tabifyDockWidget` / `resizeDocks` after all docks are created to establish the initial layout.
-- Save and restore geometry/state via `QSettings` in `closeEvent` / `__init__` (see UI persistence section).
 
 ## Linting
 
