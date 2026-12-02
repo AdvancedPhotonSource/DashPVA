@@ -13,20 +13,26 @@ src/dashpva/
     theme.qss             # ALL widget styles live here
     theme_colors.py
   viewer/
+    core/                 # BaseWindow + docks/BaseDock
+    launcher/             # Main launcher, process/log/update dialogs
     area_det/             # Area detector live viewer
+    workbench/            # Offline 1D/2D/3D file analysis
+    hkl3d/                # Live reciprocal-space view
+    rsmgrid/              # RSM volume construction
+    documentation/        # Auto-discovered viewer docs dialog
     scan_view.py          # Scan monitor
-    hkl_3d_slice_window.py
     phase_fitter.py
     pyFAI_analysis.py
     ...
   workflow/
     workflow.py           # PVA Workflow UI + Metadata Associator
   utils/
+    config/               # Config source/resolver/repository behind settings.py
     hdf5_writer.py        # All h5py write logic
     hdf5_handler.py       # Delegator — no h5py write logic of its own
     pva_reader.py
-    ca_monitor_registry.py
     ...
+  hdf_viewer/             # HDF5 file viewer
   consumers/              # pvapy HPC consumer processes
   database/               # SQLAlchemy models + profile DB
   scripts/                # One-off seed scripts
@@ -289,7 +295,7 @@ One-line, prefix-tagged, lowercase. No body, no period, no AI-generated footer.
 
 **Format:** `<prefix>: <short description>`
 
-**Prefixes:** `fix:`, `add:`, `feat:`, `remove:`, `rename:`, `change:`, `revert:`, `Refactor` (capitalized, for large restructurings), `ruff check:` (lint-only commits).
+**Prefixes:** `fix:`, `add:`, `remove:`, `rename:`, `change:`, `revert:`, `Refactor` (capitalized, for large restructurings), `ruff check:` (lint-only commits).
 
 Multiple unrelated changes → separate each prefix with a **blank line**:
 
