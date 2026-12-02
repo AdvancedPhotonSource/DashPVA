@@ -31,6 +31,8 @@ from dashpva.gui import configure_app, ui_path
 from dashpva.gui.theme_colors import ERROR, SUCCESS, WARNING
 from dashpva.utils import HDF5Handler, PVAReader
 from dashpva.utils.log_manager import LogMixin
+from dashpva.viewer.core.remote_control import attach_remote_control
+from dashpva.viewer.scan_view_remote_commands import scan_view_commands
 
 
 class ScanMonitorWindow(QMainWindow, LogMixin):
@@ -84,6 +86,7 @@ class ScanMonitorWindow(QMainWindow, LogMixin):
         # Setup Initial UI State
         self._setup_ui_elements()
         self._setup_graph()
+        self._remote_control = attach_remote_control(self, scan_view_commands(self))
 
     def _setup_ui_elements(self):
         if hasattr(self, 'label_mode'):

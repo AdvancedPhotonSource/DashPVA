@@ -51,6 +51,7 @@ from dashpva.viewer.hkl3d.docks.image import ImageDock
 from dashpva.viewer.hkl3d.docks.plot_mode import PlotModeDock
 from dashpva.viewer.hkl3d.docks.stats import StatsDock
 from dashpva.viewer.hkl3d.live_grid_volume import LiveGridVolume
+from dashpva.viewer.hkl3d.remote_commands import hkl3d_commands
 from dashpva.viewer.hkl_3d_slice_window import HKL3DSliceWindow
 
 # Bump when the dock set changes — restoreState rejects mismatched versions,
@@ -932,6 +933,9 @@ class HKLImageWindow(BaseWindow):
         state = s.value("hkl3d_dock_state", QByteArray(), type=QByteArray)
         if not state.isEmpty():
             self.restoreState(state, _DOCK_STATE_VERSION)
+
+    def remote_commands(self) -> dict:
+        return hkl3d_commands(self)
 
     def reset_camera(self) -> None:
         self.plotter.view_isometric()

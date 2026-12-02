@@ -78,6 +78,8 @@ from skimage.transform import resize
 
 import dashpva.settings as app_settings
 from dashpva.gui import configure_app
+from dashpva.viewer.core.remote_control import attach_remote_control
+from dashpva.viewer.pyfai_remote_commands import pyfai_commands
 
 # Compression libraries for handling compressed PVA data
 try:
@@ -401,6 +403,8 @@ class PyFAIAnalysisWindow(QMainWindow):
             logger.error(error_msg)
             self.statusBar().showMessage(f"ERROR: {error_msg}", 10000)  # Show for 10 seconds
             self._show_error_in_metadata(error_msg)
+
+        self._remote_control = attach_remote_control(self, pyfai_commands(self))
 
     def _load_mask_file(self):
         """Load mask from self._mask_file. Supports .npy, .edf, .tif/.tiff."""

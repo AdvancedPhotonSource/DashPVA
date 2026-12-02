@@ -89,6 +89,7 @@ from dashpva.viewer.area_det.docks import (
     StatsDock,
     WaterfallDock,
 )
+from dashpva.viewer.area_det.remote_commands import area_det_commands
 from dashpva.viewer.core.base_window import BaseWindow
 from dashpva.viewer.mask_viewer import MaskViewerWindow
 from dashpva.viewer.roi_stats_panel import RoiStatsPanel
@@ -2695,6 +2696,9 @@ class DiffractionImageWindow(BaseWindow):
         result[result > max_thresh] = 0
         return result
     
+    def remote_commands(self) -> dict:
+        return area_det_commands(self)
+
     def closeEvent(self, event):
         """
         Custom close event to clean up resources, including stat dialogs.
