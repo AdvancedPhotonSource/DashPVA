@@ -13,24 +13,67 @@ src/dashpva/
     theme.qss             # ALL widget styles live here
     theme_colors.py
   viewer/
+    core/                 # BaseWindow + docks/BaseDock
+    launcher/             # Main launcher, process/log/update dialogs
     area_det/             # Area detector live viewer
+    workbench/            # Offline 1D/2D/3D file analysis
+    hkl3d/                # Live reciprocal-space view
+    rsmgrid/              # RSM volume construction
+    documentation/        # Auto-discovered viewer docs dialog
     scan_view.py          # Scan monitor
-    hkl_3d_slice_window.py
     phase_fitter.py
     pyFAI_analysis.py
     ...
   workflow/
     workflow.py           # PVA Workflow UI + Metadata Associator
   utils/
+    config/               # Config source/resolver/repository behind settings.py
     hdf5_writer.py        # All h5py write logic
     hdf5_handler.py       # Delegator — no h5py write logic of its own
     pva_reader.py
-    ca_monitor_registry.py
     ...
+  hdf_viewer/             # HDF5 file viewer
   consumers/              # pvapy HPC consumer processes
   database/               # SQLAlchemy models + profile DB
   scripts/                # One-off seed scripts
 ```
+
+## Installing DashPVA
+
+When asked to install DashPVA — or when a user pastes the prompt below — follow it step by step. **Ask before every install or system change**, one question at a time, and wait for the answer.
+
+````markdown
+Install DashPVA (https://github.com/AdvancedPhotonSource/DashPVA) on this machine.
+Ask me before every install or change; one question at a time.
+
+1. Check and report what is present: `git --version`, `uv --version`,
+   and any Python 3.11/3.12 (`python3 --version`, `uv python list`).
+2. uv — if missing, ask: "uv is required. Install it with the official
+   installer (`curl -LsSf https://astral.sh/uv/install.sh | sh`)?"
+   If I say no, stop and point me to https://docs.astral.sh/uv/installation/.
+3. Python — DashPVA needs 3.11 or 3.12 (3.13+ unsupported; macOS: exactly 3.12).
+   If none is found, ask: "Let uv install Python 3.12 (`uv python install 3.12`)?
+   It does not touch system Python." Never upgrade or replace system Python.
+4. Location — ask where to clone (default: current directory). Skip cloning if
+   a DashPVA checkout already exists there; then `cd DashPVA`.
+5. Edition — ask which one:
+   - full — streaming + offline analysis + Bayesian (beamline machines)
+   - area-det — detector viewer + live EPICS streaming only
+   - standalone — offline analysis only (no pvapy/EPICS)
+   - bayesian — area-det + blop optimizer (large: pulls torch)
+6. Install — tell me it will deactivate conda for the run, create `.venv`, and
+   symlink `~/.local/bin/DashPVA`, then ask to proceed. Run
+   `bash install.sh --<edition>` (always pass the flag; without it the script
+   waits for interactive input).
+7. PATH — if `DashPVA --help` is not found, ask whether to add
+   `export PATH="$HOME/.local/bin:$PATH"` to my shell rc, or just show me the line.
+8. Report the edition, Python and uv versions, and `DashPVA run` as the launch
+   command. Ask before launching the GUI (it needs a display).
+
+To update later: `bash install.sh --update`.
+````
+
+For development in a worktree, skip `install.sh` (it rewrites the `~/.local/bin` symlink) and run `uv sync --extra full` then `uv run DashPVA --help`; the `dev` group (pytest, ruff) is included by default.
 
 ## Configuration — always use `settings.py`
 
@@ -68,39 +111,39 @@ The one documented exception is `bayesian_viewer.py`, which applies its own Catp
 
 **Input alignment.** All input widgets (`QSpinBox`, `QDoubleSpinBox`, `QLineEdit`, editable combo boxes) must right-align their text — set `alignment` to `Qt::AlignRight|Qt::AlignVCenter` in the `.ui` (QSS cannot align a spin box's editor). Give numeric fields a fixed width too, so the row does not shift as the digit count changes.
 
+**Widget sizing in box layouts.** After adding a widget to a `QVBoxLayout`/`QHBoxLayout` control column, call `layout.setAlignment(widget, Qt.AlignLeft)` so it sizes to its content instead of stretching.
+
 ## HDF5 writing
 
 All actual `h5py` write logic lives in `utils/hdf5_writer.py`. `utils/hdf5_handler.py` is a pure delegator — add no write logic there. Use `settings.HDF5_STRUCTURE` for the NeXus NX_class schema.
 
 Motor positions are written with resolved axis labels (ETA, MU, CHI, PHI) only. Raw PV strings are never stored; PVs without a TOML axis-label mapping are skipped.
 
-## UI persistence — QSettings
+## UI persistence — BaseWindow owns it
 
-Window geometry and dock state are persisted across sessions using `QSettings("DashPVA", "<ViewerName>")`. Use a module-level factory to get the handle:
-
-```python
-from PyQt5.QtCore import QSettings
-
-def _settings() -> QSettings:
-    return QSettings("DashPVA", "Viewer")
-```
-
-Read in `__init__` (after `uic.loadUi`) and write in `closeEvent`:
+`BaseWindow` saves and restores window geometry and dock layout under `QSettings("DashPVA", type(self).__name__)`. It restores after `__init__` finishes and saves in its own `closeEvent`. One persistence owner per window — viewers do not save layout themselves.
 
 ```python
-# restore
-s = _settings()
-if geom := s.value("window_geom"):
-    self.restoreGeometry(geom)
+_DOCK_STATE_VERSION = 3          # module level; bump when this viewer's dock set changes
 
-# save
-def closeEvent(self, event):
-    s = _settings()
-    s.setValue("window_geom", self.saveGeometry())
-    super().closeEvent(event)
+class MyView(BaseWindow):
+    dock_state_version = _DOCK_STATE_VERSION
+
+    def _reset_layout(self):
+        self._qsettings().remove("dock_state")
+
+    def closeEvent(self, event):
+        ...                              # viewer-specific teardown only
+        super().closeEvent(event)        # BaseWindow saves geometry and docks
 ```
 
-For dock layout, bump a module-level `_DOCK_STATE_VERSION` integer whenever the dock set changes — `restoreState` silently rejects mismatched versions.
+**Rules:**
+- Do not call `saveGeometry`/`saveState`/`restoreState` with a private `QSettings` key.
+- Set `dock_state_version` from the viewer's module-level `_DOCK_STATE_VERSION`; bump only the viewer whose docks changed (`restoreState` silently rejects a mismatched version).
+- Always end a viewer's `closeEvent` with `super().closeEvent(event)`.
+- Other viewer data (e.g. saved ROIs) may use `self._qsettings()` with its own key.
+- The Area Detector is the legacy exception (`persist_state = False`, `area_det_*` keys); do not copy it.
+- Moving a viewer onto `BaseWindow` persistence resets its saved layout once — mention it in the PR.
 
 **Seed scripts** — `QSettings` stores UI state only. Application-level defaults (paths, profile JSON blobs, DB sections) are seeded into `dashpva.db` via the scripts in `src/dashpva/scripts/`. If you need to add or change a default value in the database, edit the appropriate seed script there:
 
@@ -222,11 +265,19 @@ self.info_dock.raise_()   # bring the default tab forward
 ```
 
 **Key rules:**
-- A dock owns the logic for its own concern (see *Workbench architecture* above). Compute/format the dock's content inside the dock, pulling shared data via `main_window` forwards — do not put dock-specific logic in the viewer window.
+- A dock owns the logic for its own concern (see *Architecture* above). Compute/format the dock's content inside the dock, pulling shared data via `main_window` forwards — do not put dock-specific logic in the viewer window.
 - `segment_name` groups related docks under a Windows submenu (e.g. `"2d"`, `"3d"`, `"analysis"`). Use a consistent name across docks that belong together.
-- Bump the module-level `_DOCK_STATE_VERSION` integer in the viewer whenever the dock set changes — `restoreState` silently rejects mismatched versions.
+- Bump the viewer's `_DOCK_STATE_VERSION` whenever the dock set changes (see UI persistence).
 - Use `splitDockWidget` / `tabifyDockWidget` / `resizeDocks` after all docks are created to establish the initial layout.
-- Save and restore geometry/state via `QSettings` in `closeEvent` / `__init__` (see UI persistence section).
+
+## Testing
+
+```bash
+uv run pytest tests/unit/test_<feature>.py
+uv run pytest
+```
+
+Qt tests run headless (`tests/conftest.py` sets `QT_QPA_PLATFORM=offscreen`). In a git worktree, prefix with `PYTHONPATH=$PWD/src` — otherwise pytest imports `dashpva` from the main checkout, not the worktree.
 
 ## Linting
 
@@ -244,7 +295,7 @@ One-line, prefix-tagged, lowercase. No body, no period, no AI-generated footer.
 
 **Format:** `<prefix>: <short description>`
 
-**Prefixes:** `fix:`, `add:`, `feat:`, `remove:`, `rename:`, `change:`, `revert:`, `Refactor` (capitalized, for large restructurings), `ruff check:` (lint-only commits).
+**Prefixes:** `fix:`, `add:`, `remove:`, `rename:`, `change:`, `revert:`, `Refactor` (capitalized, for large restructurings), `ruff check:` (lint-only commits).
 
 Multiple unrelated changes → separate each prefix with a **blank line**:
 
