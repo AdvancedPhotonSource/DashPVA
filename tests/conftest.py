@@ -17,6 +17,7 @@
 # THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # ******************************************************************************************************
 
+import gc
 import os
 
 import pytest
@@ -24,6 +25,17 @@ import pytest
 # Run Qt-based GUI tests headless so they don't fatally abort on machines without
 # a display (CI / headless servers). Set before any test module imports Qt.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+
+@pytest.fixture(autouse=True)
+def _remote_control_dir(request, monkeypatch, tmp_path_factory):
+    """Keep viewer remote-control sockets out of the project and under the Unix socket path limit."""
+    import dashpva.settings as settings
+
+    monkeypatch.setattr(settings, "REMOTE_CONTROL_DIR", tmp_path_factory.getbasetemp() / "rc")
+    yield
+    if {"window", "dialog"} & set(request.fixturenames):
+        gc.collect()  # free pyqtgraph objects now, not mid-construction of the next window
 
 
 @pytest.fixture()

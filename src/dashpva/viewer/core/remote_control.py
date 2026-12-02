@@ -2,6 +2,7 @@
 
 import inspect
 import json
+import logging
 import os
 
 from PyQt5.QtCore import QCoreApplication, QObject
@@ -41,7 +42,12 @@ class RemoteControlServer(QObject):
     def start(self) -> bool:
         self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         QLocalServer.removeServer(str(self.path))
-        return self._server.listen(str(self.path))
+        if self._server.listen(str(self.path)):
+            return True
+        logging.getLogger(__name__).warning(
+            f"Remote control socket failed at {self.path} ({len(str(self.path))} chars, Unix limit ~104): "
+            f"{self._server.errorString()}")
+        return False
 
     def stop(self) -> None:
         self._server.close()

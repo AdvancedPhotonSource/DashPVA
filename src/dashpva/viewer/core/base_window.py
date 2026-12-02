@@ -1095,8 +1095,6 @@ class BaseWindow(QMainWindow):
         if not commands:
             return
         self._remote_control = attach_remote_control(self, commands)
-        if self._remote_control is None:
-            self.logger.warning("Remote control socket unavailable")
 
     def save_checkable_state(self, settings, widget, key: str) -> None:
         """Persist a checkable widget's checked state (e.g. a collapsible section)."""
