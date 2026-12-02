@@ -1,9 +1,11 @@
-"""Model Context Protocol server for DashPVA: read-only tools plus viewer launching."""
+"""Model Context Protocol server for DashPVA: read-only tools, viewer launching, and Workbench control."""
 
 from __future__ import annotations
 
+import json
 import math
 import os
+import socket
 import subprocess
 import sys
 from dataclasses import asdict, is_dataclass
@@ -145,6 +147,49 @@ def _launch_viewer(key: str, popen=subprocess.Popen, views: list[dict] | None = 
     return {"key": key, "label": target["label"], "pid": process.pid}
 
 
+def _running_viewers(directory: Path | None = None) -> list[dict[str, Any]]:
+    viewers = []
+    sockets = (directory or app_settings.REMOTE_CONTROL_DIR).glob("*.sock")
+    for path in sorted(sockets, key=lambda p: p.stat().st_mtime, reverse=True):
+        name, _, pid = path.stem.rpartition("-")
+        try:
+            os.kill(int(pid), 0)
+        except ProcessLookupError:
+            path.unlink(missing_ok=True)
+            continue
+        except (ValueError, OSError):
+            continue
+        viewers.append({"viewer": name, "pid": int(pid), "socket": str(path)})
+    return viewers
+
+
+def _send(viewer: str, command: str, args: dict | None = None, directory: Path | None = None) -> Any:
+    running = [v for v in _running_viewers(directory) if v["viewer"] == viewer]
+    if not running:
+        raise RuntimeError(f"no running {viewer}; open one with launch_viewer")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.settimeout(app_settings.REMOTE_CONTROL_TIMEOUT_SECONDS)
+        try:
+            sock.connect(running[0]["socket"])
+            sock.sendall(json.dumps({"cmd": command, "args": args or {}}).encode() + b"\n")
+            reply = b""
+            while not reply.endswith(b"\n"):
+                chunk = sock.recv(65536)
+                if not chunk:
+                    break
+                reply += chunk
+        except TimeoutError:
+            raise TimeoutError(f"{viewer} did not reply; a dialog may be waiting in its window") from None
+    response = json.loads(reply)
+    if not response.get("ok"):
+        raise RuntimeError(response.get("error"))
+    return _serialize(response["result"])
+
+
+def _workbench(command: str, **args) -> Any:
+    return _send("WorkbenchWindow", command, {k: v for k, v in args.items() if v is not None})
+
+
 @mcp.tool()
 def read_project_readme() -> dict[str, Any]:
     """Return the DashPVA project README and its resolved path."""
@@ -209,6 +254,233 @@ def list_viewers() -> list[dict[str, Any]]:
 def launch_viewer(key: str) -> dict[str, Any]:
     """Open a DashPVA viewer (or the launcher) by key from list_viewers; returns its PID."""
     return _launch_viewer(key)
+
+
+@mcp.tool()
+def list_running_viewers() -> list[dict[str, Any]]:
+    """List open DashPVA viewers that accept remote commands (newest first)."""
+    return _running_viewers()
+
+
+@mcp.tool()
+def viewer_commands(viewer: str) -> Any:
+    """List the remote commands (arguments and descriptions) an open DashPVA viewer accepts; viewer is a name from list_running_viewers."""
+    return _send(viewer, "commands")
+
+
+@mcp.tool()
+def viewer_call(viewer: str, command: str, args: dict[str, Any] | None = None) -> Any:
+    """Run a remote command on an open DashPVA viewer; see viewer_commands for its commands and arguments."""
+    return _send(viewer, command, args)
+
+
+@mcp.tool()
+def workbench_open_file(path: str) -> Any:
+    """Open an HDF5 or image file in the running Workbench's data tree; returns the loaded files."""
+    return _workbench("open_file", path=path)
+
+
+@mcp.tool()
+def workbench_open_folder(path: str) -> Any:
+    """Open a folder of HDF5/image files in the running Workbench; returns the loaded files."""
+    return _workbench("open_folder", path=path)
+
+
+@mcp.tool()
+def workbench_list_files() -> Any:
+    """List the files and folders loaded in the running Workbench."""
+    return _workbench("list_files")
+
+
+@mcp.tool()
+def workbench_file_tree(path: str) -> Any:
+    """Return the groups and datasets (with shapes) inside an HDF5 file, as the Workbench sees it."""
+    return _workbench("file_tree", path=path)
+
+
+@mcp.tool()
+def workbench_show_dataset(file: str, dataset: str, frame: int | None = None) -> Any:
+    """Display a dataset (e.g. /entry/data/data) in the Workbench; loads in the background, then check workbench_get_state."""
+    return _workbench("show_dataset", file=file, dataset=dataset, frame=frame)
+
+
+@mcp.tool()
+def workbench_get_state() -> Any:
+    """Return the Workbench's open file, dataset, frame, image shape, colormap, levels, log scale, and ROI count."""
+    return _workbench("get_state")
+
+
+@mcp.tool()
+def workbench_set_frame(index: int) -> Any:
+    """Show frame ``index`` of the current 3D dataset in the Workbench."""
+    return _workbench("set_frame", index=index)
+
+
+@mcp.tool()
+def workbench_play(fps: float | None = None) -> Any:
+    """Start frame playback in the Workbench, optionally at ``fps``."""
+    return _workbench("play", fps=fps)
+
+
+@mcp.tool()
+def workbench_pause() -> Any:
+    """Pause frame playback in the Workbench."""
+    return _workbench("pause")
+
+
+@mcp.tool()
+def workbench_set_colormap(name: str) -> Any:
+    """Set the Workbench 2D colormap (an invalid name returns the valid choices)."""
+    return _workbench("set_colormap", name=name)
+
+
+@mcp.tool()
+def workbench_set_levels(vmin: float | None = None, vmax: float | None = None, auto: bool | None = None) -> Any:
+    """Set the Workbench 2D intensity levels and/or turn auto-levels on or off."""
+    return _workbench("set_levels", vmin=vmin, vmax=vmax, auto=auto)
+
+
+@mcp.tool()
+def workbench_set_log_scale(enabled: bool) -> Any:
+    """Turn the Workbench 2D log scale on or off."""
+    return _workbench("set_log_scale", enabled=enabled)
+
+
+@mcp.tool()
+def workbench_add_roi(x: float, y: float, w: float, h: float) -> Any:
+    """Add a rectangular ROI to the Workbench image at x, y with width w and height h (pixels)."""
+    return _workbench("add_roi", x=x, y=y, w=w, h=h)
+
+
+@mcp.tool()
+def workbench_list_rois() -> Any:
+    """List the Workbench ROIs with index, name, and geometry."""
+    return _workbench("list_rois")
+
+
+@mcp.tool()
+def workbench_roi_stats(index: int) -> Any:
+    """Return sum, min, max, mean, std, and pixel count inside Workbench ROI ``index`` on the current frame."""
+    return _workbench("roi_stats", index=index)
+
+
+@mcp.tool()
+def workbench_delete_roi(index: int) -> Any:
+    """Remove Workbench ROI ``index`` from the workspace only; a copy saved in the HDF5 file is kept.
+
+    If the user says "delete", first ask whether they mean remove it from the workspace or also
+    delete the saved copy from the file — this tool only does the first.
+    """
+    return _workbench("delete_roi", index=index)
+
+
+@mcp.tool()
+def workbench_save_roi(index: int, name: str | None = None) -> Any:
+    """Save Workbench ROI ``index`` into the open HDF5 file under /entry/data/rois (writes the file; overwrites if already saved)."""
+    return _workbench("save_roi", index=index, name=name)
+
+
+@mcp.tool()
+def workbench_list_tabs() -> Any:
+    """List the Workbench analysis tabs (2D, 1D, 3D) and which one is shown."""
+    return _workbench("list_tabs")
+
+
+@mcp.tool()
+def workbench_set_tab(name: str) -> Any:
+    """Show a Workbench analysis tab by its title (see workbench_list_tabs)."""
+    return _workbench("set_tab", name=name)
+
+
+@mcp.tool()
+def workbench_list_docks() -> Any:
+    """List the Workbench dock panels and whether each is open."""
+    return _workbench("list_docks")
+
+
+@mcp.tool()
+def workbench_show_dock(title: str, visible: bool = True) -> Any:
+    """Open (visible=True) or close (visible=False) a Workbench dock panel by title."""
+    return _workbench("show_dock", title=title, visible=visible)
+
+
+@mcp.tool()
+def workbench_load_3d(file: str | None = None) -> Any:
+    """Load the open (or given) file into the Workbench 3D view; check workbench_get_3d_state after."""
+    return _workbench("load_3d", file=file)
+
+
+@mcp.tool()
+def workbench_get_3d_state() -> Any:
+    """Return the Workbench 3D view's mode (volume/points), colormap, levels, visibility, and slice plane."""
+    return _workbench("get_3d_state")
+
+
+@mcp.tool()
+def workbench_set_3d_colormap(name: str) -> Any:
+    """Set the Workbench 3D colormap (an invalid name returns the valid choices)."""
+    return _workbench("set_3d_colormap", name=name)
+
+
+@mcp.tool()
+def workbench_set_3d_levels(vmin: float | None = None, vmax: float | None = None) -> Any:
+    """Set the Workbench 3D intensity range."""
+    return _workbench("set_3d_levels", vmin=vmin, vmax=vmax)
+
+
+@mcp.tool()
+def workbench_set_3d_visibility(points: bool | None = None, slice: bool | None = None) -> Any:
+    """Show or hide the Workbench 3D points/volume and the slice plane."""
+    return _workbench("set_3d_visibility", points=points, slice=slice)
+
+
+@mcp.tool()
+def workbench_set_3d_camera(view: str) -> Any:
+    """Point the Workbench 3D camera: HK, KL, HL, iso, slice, zoom_in, zoom_out, or reset."""
+    return _workbench("set_3d_camera", view=view)
+
+
+@mcp.tool()
+def workbench_set_slice(preset: str | None = None, normal: list[float] | None = None,
+                        origin: list[float] | None = None) -> Any:
+    """Set the Workbench 3D slice plane: preset HK/KL/HL, or a normal and/or origin in HKL (point clouds only)."""
+    return _workbench("set_slice", preset=preset, normal=normal, origin=origin)
+
+
+@mcp.tool()
+def workbench_move_slice(axis: str = "normal", steps: int = 1) -> Any:
+    """Nudge the Workbench 3D slice along its normal or H/K/L by ``steps`` (negative moves back)."""
+    return _workbench("move_slice", axis=axis, steps=steps)
+
+
+@mcp.tool()
+def workbench_rotate_slice(axis: str, degrees: float) -> Any:
+    """Rotate the Workbench 3D slice plane about H, K, or L by ``degrees``."""
+    return _workbench("rotate_slice", axis=axis, degrees=degrees)
+
+
+@mcp.tool()
+def workbench_get_1d_data(start: int = 0, stop: int | None = None) -> Any:
+    """Return x and y of the Workbench 1D plot, optionally only points start..stop."""
+    return _workbench("get_1d_data", start=start, stop=stop)
+
+
+@mcp.tool()
+def workbench_set_1d_cursor(index: int) -> Any:
+    """Move the Workbench 1D cursor to point ``index``; returns its x and y."""
+    return _workbench("set_1d_cursor", index=index)
+
+
+@mcp.tool()
+def workbench_analyze_1d() -> Any:
+    """Return peak, center of mass, and FWHM of the Workbench 1D plot."""
+    return _workbench("analyze_1d")
+
+
+@mcp.tool()
+def workbench_fit_1d(model: str = "gaussian", weights: str = "poisson") -> Any:
+    """Fit a gaussian, lorentzian, or laplacian peak to the Workbench 1D plot."""
+    return _workbench("fit_1d", model=model, weights=weights)
 
 
 def main() -> None:
