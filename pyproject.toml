@@ -79,6 +79,10 @@ bayesian = [
     "blop[ax]>=1.0.0b1",
     "ophyd>=1.9.0",
 ]
+# Model Context Protocol server: read-only DashPVA tools plus viewer launching.
+mcp = [
+    "mcp>=1.20.0,<2",
+]
 # Everything: streaming + standalone analysis + Bayesian optimizer.
 full = [
     "DashPVA[area-det]",
@@ -88,6 +92,7 @@ full = [
 
 [project.scripts]
 DashPVA = "dashpva.cli:cli"
+DashPVA-mcp = "dashpva.mcp.server:main"
 
 [build-system]
 requires = ["hatchling"]
