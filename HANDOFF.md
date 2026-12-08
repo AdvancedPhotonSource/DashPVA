@@ -20,7 +20,7 @@ Promote with a squash-merge or rebase: earlier `Merge origin/main into dev-osayi
 
 ## Archived work
 
-Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin`. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`; everything else (Near-ready, Likely superseded) is under `archive/osayi/<original-branch-name>`. Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
+Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin`. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`, Near-ready work is under `archive/osayi/ready/<original-branch-name>`, and Likely superseded work is under `archive/osayi/<original-branch-name>`. Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
 
 Extra refs:
 
@@ -39,21 +39,21 @@ Small and recent; each should rebase onto dev-osayi with little or no conflict. 
 
 | Ref | What it does | Last commit | Unmerged | Worktree |
 |---|---|---|---|---|
-| `archive/osayi/add/85-p2-ui-state-mixin-ad` | Area detector saves all dock inputs through BaseWindow persistence, plus a note that inputs need an object name. Small, recent follow-up to the persistence work already on dev-osayi. | 2026-12-01 | 4 | `trees/ui-state` |
-| `archive/osayi/add/area-det-docs` | In-app documentation pages: area detector plus new pages for bayesian, phase fitter, pyFAI, scan view, ViT, HKL 3D and RSM grid viewers. | 2026-11-03 | 2 + WIP | `trees/ad-doc` |
-| `archive/osayi/fix/workbench-histogram-ticks` | Workbench histogram gradient matches the selected colormap. Check against the colormap fix already on dev-osayi before applying. | 2026-10-30 | 1 | - |
-| `archive/osayi/fix/notebook-quickstart` | Newer DashAnalysis quickstart work: load_data file_range, remove_background peak/background ROIs, plot_capacitance for bluesky master files. Earlier parts are already on dev-osayi. | 2026-10-21 | 4 | - |
-| `archive/osayi/fix/area-det-close-while-live` | Cleans up PV poller threads and camonitors when the area detector closes during a live stream, so nothing outlives the window. | 2026-10-09 | 5 | - |
-| `archive/osayi/fix/hkl-calculation-throttle` | Throttles live HKL updates to 500 ms and de-duplicates repeated HKL error logs; restores explicit HKL.SPEC energy/UB channels. | 2026-10-09 | 3 | - |
-| `archive/osayi/change/retire-3d-slice-window` | Removes the old 3D slice window, its button, controls dialog and .ui files (a post-analysis loader outside the live pipeline). | 2026-09-16 | 1 | - |
-| `archive/osayi/ci/version-bump` | Workflow that patch-bumps pyproject.toml on each merge to main (skips merges that already bumped). | 2026-09-16 | 1 | - |
-| `archive/osayi/change/remove-dead-code` | Removes the unreferenced hkl_slice_2d_view and the duplicate "2D Scan Visualization" launcher entry. | 2026-09-14 | 2 | - |
-| `archive/osayi/fix/mouse-move-throttle` | Throttles mouse readouts in the area detector, ViT viewer and workbench 3D drags; moves the HKL toggle to an "Enable HKL" checkbox. | 2026-09-14 | 3 | - |
-| `archive/osayi/fix/intel-mac-torch` | Pins torch on Intel macOS (upstream dropped wheels) and sets a floor elsewhere. | 2026-08-28 | 1 | - |
-| `archive/osayi/ci/ruff-check` | GitHub Action that runs ruff on every PR, plus the cleanup that gives it a green baseline. | 2026-07-29 | 2 | `.trees/ci-ruff` |
-| `archive/osayi/fix/mask-dock-consolidation` | Moves area-detector mask handlers and wiring from the viewer into docks/mask_dock.py (follows the dock-owns-its-logic rule). | 2026-07-23 | 1 | - |
-| `archive/osayi/issue/84` | Colors the PV input box by connection status. | 2026-07-21 | 1 | `.trees/issue-84` |
-| `archive/osayi/fix/rsm-receiver-queue` | Gives the RSM analysis consumer a receiver queue so slow processing does not drop frames (single commit). | 2026-07-15 | 1 | - |
+| `archive/osayi/ready/add/85-p2-ui-state-mixin-ad` | Area detector saves all dock inputs through BaseWindow persistence, plus a note that inputs need an object name. Small, recent follow-up to the persistence work already on dev-osayi. | 2026-12-01 | 4 | `trees/ui-state` |
+| `archive/osayi/ready/add/area-det-docs` | In-app documentation pages: area detector plus new pages for bayesian, phase fitter, pyFAI, scan view, ViT, HKL 3D and RSM grid viewers. | 2026-11-03 | 2 + WIP | `trees/ad-doc` |
+| `archive/osayi/ready/fix/workbench-histogram-ticks` | Workbench histogram gradient matches the selected colormap. Check against the colormap fix already on dev-osayi before applying. | 2026-10-30 | 1 | - |
+| `archive/osayi/ready/fix/notebook-quickstart` | Newer DashAnalysis quickstart work: load_data file_range, remove_background peak/background ROIs, plot_capacitance for bluesky master files. Earlier parts are already on dev-osayi. | 2026-10-21 | 4 | - |
+| `archive/osayi/ready/fix/area-det-close-while-live` | Cleans up PV poller threads and camonitors when the area detector closes during a live stream, so nothing outlives the window. | 2026-10-09 | 5 | - |
+| `archive/osayi/ready/fix/hkl-calculation-throttle` | Throttles live HKL updates to 500 ms and de-duplicates repeated HKL error logs; restores explicit HKL.SPEC energy/UB channels. | 2026-10-09 | 3 | - |
+| `archive/osayi/ready/change/retire-3d-slice-window` | Removes the old 3D slice window, its button, controls dialog and .ui files (a post-analysis loader outside the live pipeline). | 2026-09-16 | 1 | - |
+| `archive/osayi/ready/ci/version-bump` | Workflow that patch-bumps pyproject.toml on each merge to main (skips merges that already bumped). | 2026-09-16 | 1 | - |
+| `archive/osayi/ready/change/remove-dead-code` | Removes the unreferenced hkl_slice_2d_view and the duplicate "2D Scan Visualization" launcher entry. | 2026-09-14 | 2 | - |
+| `archive/osayi/ready/fix/mouse-move-throttle` | Throttles mouse readouts in the area detector, ViT viewer and workbench 3D drags; moves the HKL toggle to an "Enable HKL" checkbox. | 2026-09-14 | 3 | - |
+| `archive/osayi/ready/fix/intel-mac-torch` | Pins torch on Intel macOS (upstream dropped wheels) and sets a floor elsewhere. | 2026-08-28 | 1 | - |
+| `archive/osayi/ready/ci/ruff-check` | GitHub Action that runs ruff on every PR, plus the cleanup that gives it a green baseline. | 2026-07-29 | 2 | `.trees/ci-ruff` |
+| `archive/osayi/ready/fix/mask-dock-consolidation` | Moves area-detector mask handlers and wiring from the viewer into docks/mask_dock.py (follows the dock-owns-its-logic rule). | 2026-07-23 | 1 | - |
+| `archive/osayi/ready/issue/84` | Colors the PV input box by connection status. | 2026-07-21 | 1 | `.trees/issue-84` |
+| `archive/osayi/ready/fix/rsm-receiver-queue` | Gives the RSM analysis consumer a receiver queue so slow processing does not drop frames (single commit). | 2026-07-15 | 1 | - |
 
 ### WIP
 
@@ -122,7 +122,7 @@ git switch -c <b> origin/archive/osayi/<b>
 git rebase origin/dev-osayi
 ```
 
-For unfinished work, `<b>` includes the `unfinished/` prefix (for example `git switch -c issue/118 origin/archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
+For unfinished or near-ready work, `<b>` includes the `unfinished/` or `ready/` prefix (for example `git switch -c issue/118 origin/archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
 
 Worktree paths in the tables are relative to the repo root and may no longer exist on another machine.
 

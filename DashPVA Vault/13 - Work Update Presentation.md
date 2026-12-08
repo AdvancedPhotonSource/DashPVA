@@ -320,11 +320,11 @@ Frame 17   exposure covers 1.700 to 1.800 s
 
 **`dev-osayi`** is the integration branch (flow: `main` ← `dev` ← `dev-osayi`). It holds all finished work: 50 changes ahead of main, 78 files, 20 new test files. Promote it to main with a squash-merge or rebase.
 
-**`archive/osayi/*`** holds everything not on `dev-osayi`: 53 branches. The 24 unfinished ones (WIP and Experimental) are under `archive/osayi/unfinished/<original-branch-name>`; the rest are `archive/osayi/<original-branch-name>`. Uncommitted work in worktrees was committed first as `wip: uncommitted changes preserved before handoff`.
+**`archive/osayi/*`** holds everything not on `dev-osayi`: 53 branches. The 24 unfinished ones (WIP and Experimental) are under `archive/osayi/unfinished/<original-branch-name>`, the 15 near-ready ones are under `archive/osayi/ready/<original-branch-name>`, and the 14 likely-superseded ones are `archive/osayi/<original-branch-name>`. Uncommitted work in worktrees was committed first as `wip: uncommitted changes preserved before handoff`.
 
 | Group | Branches | Meaning |
 |---|---|---|
-| Near-ready | 15 | Small and recent, should rebase cleanly |
+| Near-ready (`ready/`) | 15 | Small and recent, should rebase cleanly |
 | WIP (`unfinished/`) | 20 | Unfinished or stacked work, including the workflow builder, bounded processor and the 3D slice chain |
 | Experimental (`unfinished/`) | 4 | PyQt6 and PySide6 ports, Taichi 3D, dash-ai SAM plugin |
 | Likely superseded | 14 | Older work redone on `dev-osayi`, mostly the persistence stacks |
