@@ -138,12 +138,12 @@ Full detail, per-control table and log: `DashPVA Vault/10 - Issue 86 Widget Stat
 | p1 window geometry + dock layout | #172 | Merged to main |
 | p2 named inputs in BaseWindow | #193 → main | In review. Area Detector moved onto BaseWindow; its follow-up (`archive/osayi/ready/add/85-p2-ui-state-mixin-ad`) is merged into dev-osayi. HKL 3D still fails gonzaldi's close/reopen test. |
 | p3 session restore (Workbench) | #199 → #193 | In review; on dev-osayi |
-| p4 last PONI/CIF dirs survive restart | none yet | **Uncommitted, in a local git stash**: `248d90d` ("add/85-p4-file-browser-dirs WIP", 2026-12-03) — `settings.py` (`DEFAULT_BROWSE_DIR`), `phase_fitter.py`, `pyFAI_analysis.py`. Its test `tests/unit/test_file_browser_persistence.py` is in `archive/osayi/unfinished/main-checkout-untracked`. |
+| p4 last PONI/CIF dirs survive restart | on dev-osayi (`30cf4b7`), no PR yet | **Merged into dev-osayi 2026-12-08** from the stash `248d90d` (debug print dropped). pyFAI and Phase Fitter are BaseWindow subclasses whose PONI/CIF/data path fields persist; `tests/unit/test_file_browser_persistence.py` passes. `624c9bb` adapts the pyFAI MCP `load_poni` command to the new field. |
 
 Next for #85:
 
 1. Get #193 reviewed and merged, then #199.
-2. p4: on a branch from dev-osayi, `git stash apply 248d90d`, **discard its `hpc_metadata_consumer.py` change** (a debug print switched on), add the test file from the archive branch, make `tests/unit/test_file_browser_persistence.py` pass, open a PR stacked on #199.
+2. p4 is on dev-osayi; open its PR (stacked on #199, or to main after #193/#199 merge).
 3. Merge order: #193 → #199 → p4.
 
 ### #86 — per-viewer widget state (builds on #85)

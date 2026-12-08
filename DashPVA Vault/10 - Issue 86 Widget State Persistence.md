@@ -5,7 +5,7 @@ tags:
   - persistence
 issue: 86
 status: in-progress
-updated: 2026-12-01
+updated: 2026-12-08
 ---
 
 # Issue #86 — Persist widget state across viewer open/close
@@ -39,9 +39,10 @@ Close a viewer and reopen it, and it shows what it showed before: the same color
 | 85 p1 window layout | `add/85-p1-window-layout-persistence` | — | local branch |
 | 85 p2 named inputs in BaseWindow | `add/85-p2-ui-state-mixin` | #193 | ready for review, base `main`; Area Detector moved onto BaseWindow (`ff66e99`); HKL 3D still fails gonzaldi's test |
 | 85 p3 session restore (Workbench) | `add/85-p3-session-restore` | #199 | open, stacked on #193 |
-| 85 p4 file-browser dirs (PONI/CIF) | `add/85-p4-file-browser-dirs` | — | **uncommitted WIP**: `settings.py`, `phase_fitter.py`, `pyFAI_analysis.py`, `tests/unit/test_file_browser_persistence.py` |
+| 85 p4 file-browser dirs (PONI/CIF) | dev-osayi `30cf4b7` | — | merged into dev-osayi 2026-12-08 from stash `248d90d`; no PR yet |
 
-- [ ] Commit p4, open its PR stacked on #199
+- [x] Commit p4 (on dev-osayi `30cf4b7`)
+- [ ] Open the p4 PR stacked on #199
 - [ ] Merge order: #193 → #199 → p4
 
 ### Part 1 — Area Detector colormap
@@ -97,7 +98,7 @@ Already done:
 | HKL3D | colormap | #86 Part 4 | not started |
 | HKL3D | layout | #85 / PR #190 | in review |
 | Workbench | colormap / frame / dataset | #85 p3 | in review (#199) |
-| pyFAI / Phase Fitter | last PONI/CIF dir | #85 p4 | WIP, uncommitted |
+| pyFAI / Phase Fitter | last PONI/CIF dir | #85 p4 | on dev-osayi, no PR yet |
 | Scan Monitor, Bayesian, others | all | #86 Part 5 | scope TBD |
 
 ## Open questions
@@ -111,5 +112,6 @@ Already done:
 - Update `updated:` and `status:` at the top (`in-progress` → `done` when #86 closes)
 
 ## Log
+- **2026-12-08** — #85 p4 merged into dev-osayi from stash `248d90d` (`30cf4b7`, debug print in `hpc_metadata_consumer.py` dropped); pyFAI MCP `load_poni` adapted (`624c9bb`). Full suite 1041 passed.
 - **2026-12-01** — Area Detector moved onto `BaseWindow` persistence in #193 (`ff66e99`): removed `persist_state = False` and its own geometry/dock keys, set `dock_state_version`, skipped `pv_prefix`. This is now the standard format; see [[07 - Developer Guide#Standard format: follow the Area Detector]]. #193 marked ready for review. A local merge of `main` into the branch is not pushed yet.
 - **2026-12-01** — Note created. #77 is closed, so #86 now owns the Area Detector toggles. #85 p2/p3 are in review; p4 is uncommitted on `add/85-p4-file-browser-dirs`. No #86-specific code exists yet.
