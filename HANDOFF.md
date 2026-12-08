@@ -20,13 +20,13 @@ Promote with a squash-merge or rebase: earlier `Merge origin/main into dev-osayi
 
 ## Archived work
 
-Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin` as `archive/osayi/<original-branch-name>`. Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
+Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin`. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`; everything else (Near-ready, Likely superseded) is under `archive/osayi/<original-branch-name>`. Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
 
 Extra refs:
 
-- `archive/osayi/wip/fix-ioc-param`: was a detached worktree (`.trees/fix-ioc-param`)
-- `archive/osayi/wip/main-checkout-untracked`: untracked files from the main checkout (`tests/unit/test_file_browser_persistence.py`, `notebooks/EPICS_Basics.ipynb`, `pv_configs/pvapy simulation.toml`, `pv_configs/s6lambda1.toml`)
-- `archive/osayi/add/bounded-metadata-processor` also holds the offline benchmark in `benchmarks/assoc_bench/`
+- `archive/osayi/unfinished/fix-ioc-param`: was a detached worktree (`.trees/fix-ioc-param`)
+- `archive/osayi/unfinished/main-checkout-untracked`: untracked files from the main checkout (`tests/unit/test_file_browser_persistence.py`, `notebooks/EPICS_Basics.ipynb`, `pv_configs/pvapy simulation.toml`, `pv_configs/s6lambda1.toml`)
+- `archive/osayi/unfinished/add/bounded-metadata-processor` also holds the offline benchmark in `benchmarks/assoc_bench/`
 
 Counts: Near-ready 15, WIP 20, Experimental 4, Likely superseded 14 (total 53 refs).
 
@@ -61,26 +61,26 @@ Unfinished, large or stacked work. Several branches share the same base commits 
 
 | Ref | What it does | Last commit | Unmerged | Worktree |
 |---|---|---|---|---|
-| `archive/osayi/add/bounded-metadata-processor` | Metadata processor that averages motor readings over each frame exposure instead of taking the latest one; includes the offline benchmark in benchmarks/assoc_bench/. | 2026-12-08 | 0 + WIP | `trees/bounded-metadata-processor` |
-| `archive/osayi/change/workbench-lazy-tree` | Workbench file tree loads HDF5 structure lazily, with a unit test. dev-osayi already has lazy structures for session restore; this extends the tree itself. | 2026-12-08 | 0 + WIP | `.trees/workbench-lazy-tree` |
-| `archive/osayi/issue/71` | Workflow/viewer config cleanup: simplifies workflow.py and settings.py config handling and removes a settings test. Uncommitted work only; review before reuse. | 2026-12-08 | 0 + WIP | `.trees/issue-71` |
-| `archive/osayi/change/workflow-modular-ui` | Workflow window redesign: Workflow Builder page with four pipeline blocks, split into config/runtime/dialog/UI modules. Early draft. | 2026-11-16 | 1 | `.trees/workflow-modular-ui` |
-| `archive/osayi/fix/area-det-close-crash` | Tears down the area detector live view on close and adds is_closing to BaseWindow; stacked on the issue/118 chain (see also area-det-close-while-live). | 2026-09-18 | 13 | `.trees/area-det-close` |
-| `archive/osayi/issue/96` | Workbench annotation dock: annotation overlays, frame ranges, ROI list and range picker. | 2026-09-18 | 6 | - |
-| `archive/osayi/issue/96-2d-info-readout` | Workbench 2D hover readout helper, intensity-peak navigation, Load Dataset button removal. Layout persistence part overlaps BaseWindow work already on dev-osayi. | 2026-09-18 | 6 | - |
-| `archive/osayi/feat/slice-extract` | Same slice-extraction family as slice-extract plus a camera-view overlay on the Workbench 3D view. | 2026-09-16 | 8 | - |
-| `archive/osayi/slice-extract` | 3D slice extraction and 3D folder playback (prefetch buffer, movie list), camera presets; superset of the issue/118 slice work. | 2026-09-16 | 10 | `.trees/slice-extract` |
-| `archive/osayi/pr-138-review` | Review branch for PR 138: unbinned detector calibration, unit normalization and tilt, config-tree fixes. | 2026-08-14 | 7 | - |
-| `archive/osayi/issue/99` | Moves HPC processor base classes to consumers/core and adds BaseAnalysisProcessor; WIP touches workflow memory/UI settings. | 2026-08-12 | 4 + WIP | `.trees/issue-99` |
-| `archive/osayi/issue/132` | Builds HKL sample/detector circles dynamically from HKL.AXES by role and migrates TOML/DB defaults off fixed circle keys. Related to the arm-detector TODO below; check what dev-osayi settings.py already does. | 2026-08-11 | 7 | - |
-| `archive/osayi/wip/fix-ioc-param` | RSM IOC parameter rework: new ioc_rsm_store.py, ioc_rsm_parameter.py changes, CLI hook and profile seed updates. Was a detached worktree (.trees/fix-ioc-param). | 2026-08-11 | 3 + WIP | `.trees/fix-ioc-param` |
-| `archive/osayi/add/slice-save-export` | Slice extraction family plus saving and reloading slice orientation metadata. | 2026-07-21 | 12 | `.trees/slice-save-export` |
-| `archive/osayi/fix/axis-digits-scan-trigger` | Axis digit settings in HKL viewers; stacked on the issue/118 chain. | 2026-07-15 | 11 + WIP | `.trees/axis-digits` |
-| `archive/osayi/issue/118` | Base of the 3D-slice/area-detector chain: live 3D slice extraction + Slice 2D dock, slice_raster, software ROIs and line cuts, mask drawing tools, PVA frame throttle, receiver queue. | 2026-07-15 | 11 | `.trees/issue-118` |
-| `archive/osayi/worktree-hkl3d-input-qsettings` | HKL 3D input persistence via QSettings; stacked on the issue/118 chain. | 2026-07-15 | 11 + WIP | `.claude/worktrees/hkl3d-input-qsettings` |
-| `archive/osayi/feat/performance-monitor` | Process manager dialog and scan view performance readouts; stacked on the issue/118 chain. | 2026-07-10 | 9 + WIP | `.trees/performance-monitor` |
-| `archive/osayi/hotfix-19` | Reader-side HKL camonitor so scans save HKL without the associator, HKL template config, scalar-values dock (WIP). | 2026-07-02 | 2 + WIP | `.trees/hotfix-19` |
-| `archive/osayi/wip/main-checkout-untracked` | Loose files from the main checkout: file-browser persistence test, EPICS basics notebook, two pv_configs TOMLs (s6lambda1, pvapy simulation). | 2026-12-08 | 0 + WIP | main checkout |
+| `archive/osayi/unfinished/add/bounded-metadata-processor` | Metadata processor that averages motor readings over each frame exposure instead of taking the latest one; includes the offline benchmark in benchmarks/assoc_bench/. | 2026-12-08 | 0 + WIP | `trees/bounded-metadata-processor` |
+| `archive/osayi/unfinished/change/workbench-lazy-tree` | Workbench file tree loads HDF5 structure lazily, with a unit test. dev-osayi already has lazy structures for session restore; this extends the tree itself. | 2026-12-08 | 0 + WIP | `.trees/workbench-lazy-tree` |
+| `archive/osayi/unfinished/issue/71` | Workflow/viewer config cleanup: simplifies workflow.py and settings.py config handling and removes a settings test. Uncommitted work only; review before reuse. | 2026-12-08 | 0 + WIP | `.trees/issue-71` |
+| `archive/osayi/unfinished/change/workflow-modular-ui` | Workflow window redesign: Workflow Builder page with four pipeline blocks, split into config/runtime/dialog/UI modules. Early draft. | 2026-11-16 | 1 | `.trees/workflow-modular-ui` |
+| `archive/osayi/unfinished/fix/area-det-close-crash` | Tears down the area detector live view on close and adds is_closing to BaseWindow; stacked on the issue/118 chain (see also area-det-close-while-live). | 2026-09-18 | 13 | `.trees/area-det-close` |
+| `archive/osayi/unfinished/issue/96` | Workbench annotation dock: annotation overlays, frame ranges, ROI list and range picker. | 2026-09-18 | 6 | - |
+| `archive/osayi/unfinished/issue/96-2d-info-readout` | Workbench 2D hover readout helper, intensity-peak navigation, Load Dataset button removal. Layout persistence part overlaps BaseWindow work already on dev-osayi. | 2026-09-18 | 6 | - |
+| `archive/osayi/unfinished/feat/slice-extract` | Same slice-extraction family as slice-extract plus a camera-view overlay on the Workbench 3D view. | 2026-09-16 | 8 | - |
+| `archive/osayi/unfinished/slice-extract` | 3D slice extraction and 3D folder playback (prefetch buffer, movie list), camera presets; superset of the issue/118 slice work. | 2026-09-16 | 10 | `.trees/slice-extract` |
+| `archive/osayi/unfinished/pr-138-review` | Review branch for PR 138: unbinned detector calibration, unit normalization and tilt, config-tree fixes. | 2026-08-14 | 7 | - |
+| `archive/osayi/unfinished/issue/99` | Moves HPC processor base classes to consumers/core and adds BaseAnalysisProcessor; WIP touches workflow memory/UI settings. | 2026-08-12 | 4 + WIP | `.trees/issue-99` |
+| `archive/osayi/unfinished/issue/132` | Builds HKL sample/detector circles dynamically from HKL.AXES by role and migrates TOML/DB defaults off fixed circle keys. Related to the arm-detector TODO below; check what dev-osayi settings.py already does. | 2026-08-11 | 7 | - |
+| `archive/osayi/unfinished/fix-ioc-param` | RSM IOC parameter rework: new ioc_rsm_store.py, ioc_rsm_parameter.py changes, CLI hook and profile seed updates. Was a detached worktree (.trees/fix-ioc-param). | 2026-08-11 | 3 + WIP | `.trees/fix-ioc-param` |
+| `archive/osayi/unfinished/add/slice-save-export` | Slice extraction family plus saving and reloading slice orientation metadata. | 2026-07-21 | 12 | `.trees/slice-save-export` |
+| `archive/osayi/unfinished/fix/axis-digits-scan-trigger` | Axis digit settings in HKL viewers; stacked on the issue/118 chain. | 2026-07-15 | 11 + WIP | `.trees/axis-digits` |
+| `archive/osayi/unfinished/issue/118` | Base of the 3D-slice/area-detector chain: live 3D slice extraction + Slice 2D dock, slice_raster, software ROIs and line cuts, mask drawing tools, PVA frame throttle, receiver queue. | 2026-07-15 | 11 | `.trees/issue-118` |
+| `archive/osayi/unfinished/worktree-hkl3d-input-qsettings` | HKL 3D input persistence via QSettings; stacked on the issue/118 chain. | 2026-07-15 | 11 + WIP | `.claude/worktrees/hkl3d-input-qsettings` |
+| `archive/osayi/unfinished/feat/performance-monitor` | Process manager dialog and scan view performance readouts; stacked on the issue/118 chain. | 2026-07-10 | 9 + WIP | `.trees/performance-monitor` |
+| `archive/osayi/unfinished/hotfix-19` | Reader-side HKL camonitor so scans save HKL without the associator, HKL template config, scalar-values dock (WIP). | 2026-07-02 | 2 + WIP | `.trees/hotfix-19` |
+| `archive/osayi/unfinished/main-checkout-untracked` | Loose files from the main checkout: file-browser persistence test, EPICS basics notebook, two pv_configs TOMLs (s6lambda1, pvapy simulation). | 2026-12-08 | 0 + WIP | main checkout |
 
 ### Experimental
 
@@ -88,10 +88,10 @@ Exploratory. Not intended to merge as-is.
 
 | Ref | What it does | Last commit | Unmerged | Worktree |
 |---|---|---|---|---|
-| `archive/osayi/change/pyqt6` | Port of the app from PyQt5 to PyQt6 (about 100 files). Uncommitted work only. | 2026-12-08 | 0 + WIP | `.trees/pyqt6` |
-| `archive/osayi/change/pyside6` | Port of the app from PyQt5 to PySide6 (about 130 files). Uncommitted work only. | 2026-12-08 | 0 + WIP | `trees/pyside6` |
-| `archive/osayi/workspace-3d-taichi` | Experimental Taichi-based 3D point-cloud workspace for the Workbench. | 2026-07-14 | 9 + WIP | `.trees/workspace-3d-taichi` |
-| `archive/osayi/dash-ai` | Plugin scaffold for AI tooling: SAM segmentation model and a chatbot model. Weights are not in git (see gotchas). | 2026-05-26 | 1 + WIP | `.trees/dash-ai` |
+| `archive/osayi/unfinished/change/pyqt6` | Port of the app from PyQt5 to PyQt6 (about 100 files). Uncommitted work only. | 2026-12-08 | 0 + WIP | `.trees/pyqt6` |
+| `archive/osayi/unfinished/change/pyside6` | Port of the app from PyQt5 to PySide6 (about 130 files). Uncommitted work only. | 2026-12-08 | 0 + WIP | `trees/pyside6` |
+| `archive/osayi/unfinished/workspace-3d-taichi` | Experimental Taichi-based 3D point-cloud workspace for the Workbench. | 2026-07-14 | 9 + WIP | `.trees/workspace-3d-taichi` |
+| `archive/osayi/unfinished/dash-ai` | Plugin scaffold for AI tooling: SAM segmentation model and a chatbot model. Weights are not in git (see gotchas). | 2026-05-26 | 1 + WIP | `.trees/dash-ai` |
 
 ### Likely superseded
 
@@ -122,7 +122,7 @@ git switch -c <b> origin/archive/osayi/<b>
 git rebase origin/dev-osayi
 ```
 
-Keep the `<b>` name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
+For unfinished work, `<b>` includes the `unfinished/` prefix (for example `git switch -c issue/118 origin/archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
 
 Worktree paths in the tables are relative to the repo root and may no longer exist on another machine.
 

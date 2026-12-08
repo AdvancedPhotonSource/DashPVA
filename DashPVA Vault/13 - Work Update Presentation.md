@@ -108,15 +108,15 @@ Flags:
 - `--show N`: print N random frames
 - `--seed N`: pick the same random frames every run
 
-**Note:** the benchmark is committed in `benchmarks/assoc_bench/` on `archive/osayi/add/bounded-metadata-processor`, not on `dev-osayi`. It imports the bounded processor, which only exists on that branch, so check the branch out first. No pytest unit test for the fix has been committed yet. That's a good follow-up so CI catches it if `.tolist()` ever comes back.
+**Note:** the benchmark is committed in `benchmarks/assoc_bench/` on `archive/osayi/unfinished/add/bounded-metadata-processor`, not on `dev-osayi`. It imports the bounded processor, which only exists on that branch, so check the branch out first. No pytest unit test for the fix has been committed yet. That's a good follow-up so CI catches it if `.tolist()` ever comes back.
 
 ### How to run it manually
 
 #### A. Offline benchmark (no detector needed)
 
 ```bash
-git fetch origin archive/osayi/add/bounded-metadata-processor
-git switch -c add/bounded-metadata-processor origin/archive/osayi/add/bounded-metadata-processor
+git fetch origin archive/osayi/unfinished/add/bounded-metadata-processor
+git switch -c add/bounded-metadata-processor origin/archive/osayi/unfinished/add/bounded-metadata-processor
 export TMPDIR=~/tmp
 
 # 1. After the fix: expect about 8–12 ms per frame at 1024×1024
@@ -258,7 +258,7 @@ Continues the persistence project (#85).
 
 ## 8. Early work: Workflow window redesign
 
-Status: early draft, not on the development branch. Preserved on `archive/osayi/change/workflow-modular-ui` (see section 10).
+Status: early draft, not on the development branch. Preserved on `archive/osayi/unfinished/change/workflow-modular-ui` (see section 10).
 
 **What's changing:** the Workflow window, which sets up and runs the data pipeline, moves from one long form to a visual **Workflow Builder**.
 
@@ -281,7 +281,7 @@ Status: early draft, not on the development branch. Preserved on `archive/osayi/
 
 ## 9. In progress: bounded metadata processor (more accurate motor positions)
 
-Status: preserved on `archive/osayi/add/bounded-metadata-processor` (originally worktree `trees/bounded-metadata-processor`). Not on the development branch and no PR yet. **This is the work that led to the PR #195 speed fix.**
+Status: preserved on `archive/osayi/unfinished/add/bounded-metadata-processor` (originally worktree `trees/bounded-metadata-processor`). Not on the development branch and no PR yet. **This is the work that led to the PR #195 speed fix.**
 
 ### The problem
 
@@ -320,13 +320,13 @@ Frame 17   exposure covers 1.700 to 1.800 s
 
 **`dev-osayi`** is the integration branch (flow: `main` ← `dev` ← `dev-osayi`). It holds all finished work: 50 changes ahead of main, 78 files, 20 new test files. Promote it to main with a squash-merge or rebase.
 
-**`archive/osayi/*`** holds everything not on `dev-osayi`: 53 branches, each named `archive/osayi/<original-branch-name>`. Uncommitted work in worktrees was committed first as `wip: uncommitted changes preserved before handoff`.
+**`archive/osayi/*`** holds everything not on `dev-osayi`: 53 branches. The 24 unfinished ones (WIP and Experimental) are under `archive/osayi/unfinished/<original-branch-name>`; the rest are `archive/osayi/<original-branch-name>`. Uncommitted work in worktrees was committed first as `wip: uncommitted changes preserved before handoff`.
 
 | Group | Branches | Meaning |
 |---|---|---|
 | Near-ready | 15 | Small and recent, should rebase cleanly |
-| WIP | 20 | Unfinished or stacked work, including the workflow builder, bounded processor and the 3D slice chain |
-| Experimental | 4 | PyQt6 and PySide6 ports, Taichi 3D, dash-ai SAM plugin |
+| WIP (`unfinished/`) | 20 | Unfinished or stacked work, including the workflow builder, bounded processor and the 3D slice chain |
+| Experimental (`unfinished/`) | 4 | PyQt6 and PySide6 ports, Taichi 3D, dash-ai SAM plugin |
 | Likely superseded | 14 | Older work redone on `dev-osayi`, mostly the persistence stacks |
 
 **Read `HANDOFF.md`** at the repo root first. It lists every archive branch with a one-line description, last commit date, unmerged commit count and status, and has the restore commands and known gotchas (SAM weights not committed, short pytest `--basetemp`, mcp pinned `<2`, the bounded processor boundary bug, the arm-detector TODO).
