@@ -45,7 +45,6 @@ if not hasattr(pyFAI, 'load'):
             pyFAI.load = _load_poni
         except ImportError:
             pass  # Will fail later with better error message
-import json
 import logging
 import shutil
 import time
@@ -56,13 +55,14 @@ import pvaccess as pva
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.colors import LogNorm
 from matplotlib.figure import Figure
-from PyQt5.QtCore import QThread, pyqtSignal
+from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from PyQt5.QtWidgets import (
     QApplication,
     QComboBox,
     QFileDialog,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMessageBox,
     QProgressDialog,
@@ -78,6 +78,7 @@ from skimage.transform import resize
 
 import dashpva.settings as app_settings
 from dashpva.gui import configure_app
+from dashpva.viewer.core.base_window import BaseWindow
 from dashpva.viewer.core.remote_control import attach_remote_control
 from dashpva.viewer.pyfai_remote_commands import pyfai_commands
 
@@ -267,7 +268,7 @@ class SaveWorker(QThread):
             logger.error(error_msg)
             self.finished.emit(False, error_msg)
 
-class PyFAIAnalysisWindow(QMainWindow):
+class PyFAIAnalysisWindow(BaseWindow):
     # Define signals for thread-safe communication from PV callback to GUI thread
     # Use 'object' type for numpy arrays to avoid registration issues
     image_received = pyqtSignal(object)  # Signal emitted when image is received (np.ndarray)
@@ -276,7 +277,12 @@ class PyFAIAnalysisWindow(QMainWindow):
     def __init__(self, expected_image_shape=(2048, 2048), parent=None, pv_address=None,
                  threshold_min=None, threshold_max=None, mask_file=None):
         try:
-            super(PyFAIAnalysisWindow, self).__init__(parent)
+            super().__init__(
+                viewer_name="pyFAI Diffraction Integration",
+                visible_actions=["Documentation"],
+            )
+            if parent is not None:
+                self.setParent(parent, self.windowFlags())
             self.setWindowTitle("pyFAI Diffraction Integration - Interactive PyQt")
             self.expected_image_shape = expected_image_shape  # expected shape for incoming images
 
@@ -358,31 +364,14 @@ class PyFAIAnalysisWindow(QMainWindow):
             if not hasattr(self, 'last_error_message'):
                 self.last_error_message = str(e)
 
-        # Load configuration data and automatically load the last used PONI file, if available.
-        self.load_config()
-        if "last_poni_file" in self.config:
-            last_file = self.config["last_poni_file"]
-            if os.path.exists(last_file):
-                try:
-                    self.ai = pyFAI.load(last_file)
-                    self.poni_file = last_file
-                    logger.debug(f"Auto-loaded last PONI file: {last_file}")
-                    # Update metadata panel with calibration stats
-                    self.update_metadata()
-                    # Also update the status bar with an appropriate message.
-                    self.statusBar().showMessage(f"Calibration loaded from: {last_file}")
-                except Exception as e:
-                    logger.error(f"Failed to auto-load last PONI file '{last_file}': {e}")
-        
-        # If no PONI loaded from config, try default PONI file
+        # If no PONI is restored, try the bundled default.
         if self.ai is None:
             default_poni = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pyFAI', '2022-3_calib.poni')
             if os.path.exists(default_poni):
                 try:
                     self.ai = pyFAI.load(default_poni)
                     self.poni_file = default_poni
-                    self.config["last_poni_file"] = default_poni
-                    self.save_config()
+                    self.poni_path.setText(default_poni)
                     logger.info(f"Auto-loaded default PONI file: {default_poni}")
                     self.update_metadata()
                     self.statusBar().showMessage(f"Calibration loaded from default: {os.path.basename(default_poni)}")
@@ -488,6 +477,12 @@ class PyFAIAnalysisWindow(QMainWindow):
         controls_layout = QHBoxLayout(controls_widget)
         
         # Button to load the PONI file
+        self.poni_path = QLineEdit(self)
+        self.poni_path.setObjectName("poniFile")
+        self.poni_path.setPlaceholderText("PONI calibration file")
+        self.poni_path.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.poni_path.editingFinished.connect(self._apply_poni_path)
+        controls_layout.addWidget(self.poni_path)
         self.load_poni_button = QPushButton("Load PONI File", self)
         self.load_poni_button.clicked.connect(self.load_poni)
         controls_layout.addWidget(self.load_poni_button)
@@ -495,6 +490,7 @@ class PyFAIAnalysisWindow(QMainWindow):
         # Add max frames spinbox
         max_frames_label = QLabel("Max Cached Frames:", self)
         self.max_frames_spinbox = QSpinBox(self)
+        self.max_frames_spinbox.setObjectName("maxFrames")
         self.max_frames_spinbox.setRange(10, 10000)
         self.max_frames_spinbox.setValue(300)
         self.max_frames_spinbox.setSingleStep(50)
@@ -525,6 +521,7 @@ class PyFAIAnalysisWindow(QMainWindow):
         
         compression_label = QLabel("Compression:", self)
         self.compression_combo = QComboBox(self)
+        self.compression_combo.setObjectName("compression")
         self.compression_combo.addItems(["blosc", "blosc lz4", "lz4"])
         self.compression_combo.setCurrentText("lz4")  # Set default
         compression_layout.addWidget(compression_label)
@@ -558,17 +555,16 @@ class PyFAIAnalysisWindow(QMainWindow):
         options = QFileDialog.Options()
         filePath, _ = QFileDialog.getOpenFileName(self,
                                                   "Select PONI File",
-                                                  app_settings.LAST_PONI_DIR,
+                                                  (os.path.dirname(self.poni_path.text())
+                                                   if self.poni_path.text()
+                                                   else app_settings.DEFAULT_BROWSE_DIR),
                                                   "PONI Files (*.poni);;All Files (*)",
                                                   options=options)
         if filePath:
-            app_settings.LAST_PONI_DIR = os.path.dirname(filePath)
             try:
                 self.ai = pyFAI.load(filePath)
                 self.poni_file = filePath
-                # Update configuration with the new PONI file path
-                self.config["last_poni_file"] = filePath
-                self.save_config()
+                self.poni_path.setText(filePath)
                 logger.debug(f"Loaded PONI file: {filePath}")
                 self.update_metadata()
             except Exception as e:
@@ -576,6 +572,23 @@ class PyFAIAnalysisWindow(QMainWindow):
                 QMessageBox.critical(self, "Error", f"Failed to load PONI file:\n{e}")
         else:
             logger.info("PONI file selection canceled.")
+
+    def restore_inputs(self):
+        super().restore_inputs()
+        self._apply_poni_path()
+
+    def _apply_poni_path(self):
+        file_path = self.poni_path.text()
+        if file_path == self.poni_file:
+            return
+        try:
+            self.ai = pyFAI.load(file_path)
+            self.poni_file = file_path
+            self.update_metadata()
+            self.statusBar().showMessage(f"Calibration loaded from: {file_path}")
+        except Exception as exc:
+            logger.error(f"Failed to load PONI file '{file_path}': {exc}")
+            self.poni_path.setText(self.poni_file or "")
 
     def update_metadata(self):
         """
@@ -1213,50 +1226,6 @@ Current Status:
         else:
             # Prepend error to existing content
             self.metadata_panel.setPlainText(error_text + "\n\n" + current_text)
-
-    def load_config(self):
-        """
-        Loads application configuration from a JSON file.
-        Currently stores information such as the last used PONI file.
-        Creates the file if it doesn't exist.
-        """
-        # Store config file in the same directory as this script
-        config_dir = os.path.dirname(os.path.abspath(__file__))
-        self.config_file = os.path.join(config_dir, "config.json")
-        try:
-            if os.path.exists(self.config_file):
-                with open(self.config_file, "r") as f:
-                    self.config = json.load(f)
-                    logger.debug(f"Configuration loaded: {self.config}")
-            else:
-                # Initialize with empty config if file doesn't exist
-                self.config = {}
-                # Create the file immediately with empty config
-                self.save_config()
-        except Exception as e:
-            logger.debug(f"No configuration found or could not load config: {e}")
-            self.config = {}
-            # Try to create empty config file
-            try:
-                self.save_config()
-            except Exception:
-                pass
-
-    def save_config(self):
-        """
-        Saves the current application configuration to a JSON file.
-        Creates the file if it doesn't exist.
-        """
-        try:
-            # Ensure directory exists
-            config_dir = os.path.dirname(self.config_file)
-            if config_dir and not os.path.exists(config_dir):
-                os.makedirs(config_dir, exist_ok=True)
-            with open(self.config_file, "w") as f:
-                json.dump(self.config, f, indent=4)
-                logger.debug(f"Configuration saved: {self.config}")
-        except Exception as e:
-            logger.error(f"Could not save configuration: {e}")
 
     def update_waterfall_plot(self, q, intensity):
         """Updates the waterfall plot with new intensity data."""

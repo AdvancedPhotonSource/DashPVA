@@ -38,7 +38,6 @@ Designed for integration into DashPVA as a real-time analysis module.
 
 import argparse
 import logging
-import os
 import re
 import sys
 import time
@@ -69,7 +68,6 @@ from PyQt5.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
-    QMainWindow,
     QMessageBox,
     QProgressBar,
     QPushButton,
@@ -96,6 +94,7 @@ from ssrl_xrd_tools.io.image import load_mask, read_image
 import dashpva.settings as app_settings
 from dashpva.gui import configure_app
 from dashpva.utils.fast_phase_fit import fast_fit, fast_fit_sequence
+from dashpva.viewer.core.base_window import BaseWindow
 from dashpva.viewer.core.remote_control import attach_remote_control
 from dashpva.viewer.phase_fitter_remote_commands import phase_fitter_commands
 
@@ -421,14 +420,17 @@ class IntegrationWorker(QThread):
 # PhaseFitApp — Main Application Window
 # =========================================================================
 
-class PhaseFitApp(QMainWindow):
+class PhaseFitApp(BaseWindow):
     """Generic standalone PyQt5 phase fitting application."""
 
     live_data_received = pyqtSignal(object, object, object, int, float)  # unused — kept for compat
 
     def __init__(self, pv_address=None, poni_file=None, cif_dir=None,
                  wavelength_A=None, config_path=None):
-        super().__init__()
+        super().__init__(
+            viewer_name="XRD Phase Fitter",
+            visible_actions=["Documentation"],
+        )
         self.setWindowTitle("XRD Phase Fitter")
         self.resize(1400, 900)
 
@@ -494,29 +496,39 @@ class PhaseFitApp(QMainWindow):
         self._watch_index_offset = 0
         self._watch_worker = None
 
-        # Auto-load phases if CIF dir + wavelength provided (live mode launch)
-        if (self._init_cif_dir and self.wavelength_A
-                and self.wavelength_A >= PhaseLoadWorker.MIN_CALC_WAVELENGTH):
-            if Path(self._init_cif_dir).exists():
-                print(f"[Phase Fitter] Auto-loading CIFs with "
-                      f"wavelength={self.wavelength_A:.4f} Å")
-                self._load_phases_async(self._init_cif_dir, self.wavelength_A)
-        elif self._init_cif_dir and self._init_poni_file:
-            if Path(self._init_cif_dir).exists() and Path(self._init_poni_file).exists():
-                try:
-                    poni = load_poni(self._init_poni_file)
-                    ai = poni_to_integrator(poni)
-                    wl = ai.wavelength * 1e10
-                    self._load_phases_async(self._init_cif_dir, wl)
-                except Exception as e:
-                    print(f"[Phase Fitter] Failed to load PONI: {e}")
-
-        # Auto-connect in live mode if PV address provided
         if self._init_pv_address:
             self.txt_pv_address.setText(self._init_pv_address)
 
         self.statusBar().showMessage("Ready. Load data or connect to live stream.")
         self._remote_control = attach_remote_control(self, phase_fitter_commands(self))
+
+    def restore_inputs(self):
+        super().restore_inputs()
+        if self._init_poni_file:
+            self.txt_poni.setText(self._init_poni_file)
+        if self._init_cif_dir:
+            self.txt_data_dir.setText(self._init_cif_dir)
+            self.txt_cif_dir.setText(self._init_cif_dir)
+        self._auto_load_phases()
+
+    def _auto_load_phases(self):
+        cif_dir = self.txt_cif_dir.text()
+        poni_file = self.txt_poni.text()
+        if (cif_dir and self.wavelength_A
+                and self.wavelength_A >= PhaseLoadWorker.MIN_CALC_WAVELENGTH):
+            if Path(cif_dir).exists():
+                print(f"[Phase Fitter] Auto-loading CIFs with "
+                      f"wavelength={self.wavelength_A:.4f} Å")
+                self._load_phases_async(cif_dir, self.wavelength_A)
+        elif cif_dir and poni_file:
+            if Path(cif_dir).exists() and Path(poni_file).exists():
+                try:
+                    poni = load_poni(poni_file)
+                    ai = poni_to_integrator(poni)
+                    wl = ai.wavelength * 1e10
+                    self._load_phases_async(cif_dir, wl)
+                except Exception as e:
+                    print(f"[Phase Fitter] Failed to load PONI: {e}")
 
     # -----------------------------------------------------------------
     # UI Construction
@@ -556,6 +568,7 @@ class PhaseFitApp(QMainWindow):
         main_layout = QHBoxLayout(central)
 
         splitter = QSplitter(Qt.Horizontal)
+        splitter.setObjectName("mainSplitter")
         main_layout.addWidget(splitter)
 
         # ---- LEFT: Controls Panel (scrollable) ----
@@ -573,6 +586,7 @@ class PhaseFitApp(QMainWindow):
         file_form = QFormLayout()
 
         self.txt_data_dir = QLineEdit(self._init_cif_dir)
+        self.txt_data_dir.setObjectName("dataDirectory")
         self.btn_browse_data = QPushButton("...")
         self.btn_browse_data.setFixedWidth(30)
         self.btn_browse_data.clicked.connect(self._browse_data_dir)
@@ -582,6 +596,7 @@ class PhaseFitApp(QMainWindow):
         file_form.addRow("Data Dir:", row)
 
         self.txt_poni = QLineEdit(self._init_poni_file)
+        self.txt_poni.setObjectName("poniFile")
         self.btn_browse_poni = QPushButton("...")
         self.btn_browse_poni.setFixedWidth(30)
         self.btn_browse_poni.clicked.connect(self._browse_poni)
@@ -591,6 +606,7 @@ class PhaseFitApp(QMainWindow):
         file_form.addRow("PONI:", row2)
 
         self.txt_mask = QLineEdit('')
+        self.txt_mask.setObjectName("maskFile")
         self.btn_browse_mask = QPushButton("...")
         self.btn_browse_mask.setFixedWidth(30)
         self.btn_browse_mask.clicked.connect(self._browse_mask)
@@ -600,6 +616,7 @@ class PhaseFitApp(QMainWindow):
         file_form.addRow("Mask:", row3)
 
         self.txt_cif_dir = QLineEdit(self._init_cif_dir)
+        self.txt_cif_dir.setObjectName("cifDirectory")
         self.btn_browse_cif = QPushButton("...")
         self.btn_browse_cif.setFixedWidth(30)
         self.btn_browse_cif.clicked.connect(self._browse_cif_dir)
@@ -609,6 +626,7 @@ class PhaseFitApp(QMainWindow):
         file_form.addRow("CIF Dir:", row4)
 
         self.txt_substrate = QLineEdit('')
+        self.txt_substrate.setObjectName("substrateDirectory")
         self.btn_browse_sub = QPushButton("...")
         self.btn_browse_sub.setFixedWidth(30)
         self.btn_browse_sub.clicked.connect(self._browse_substrate)
@@ -839,6 +857,7 @@ class PhaseFitApp(QMainWindow):
         right_layout.setContentsMargins(2, 2, 2, 2)
 
         plot_splitter = QSplitter(Qt.Vertical)
+        plot_splitter.setObjectName("plotSplitter")
 
         self.main_plot = pg.PlotWidget(title="XRD Pattern")
         self.main_plot.setLabel('bottom', 'q', units='\u00c5\u207b\u00b9')
@@ -971,16 +990,15 @@ class PhaseFitApp(QMainWindow):
         self.statusBar().showMessage(" | ".join(parts))
 
     def _browse_poni(self):
-        start = self.txt_poni.text() or app_settings.LAST_PONI_DIR
+        start = self.txt_poni.text() or app_settings.DEFAULT_BROWSE_DIR
         f, _ = QFileDialog.getOpenFileName(
             self, "Select PONI File", start,
             "PONI Files (*.poni);;All Files (*)")
         if f:
-            app_settings.LAST_PONI_DIR = os.path.dirname(f)
             self.txt_poni.setText(f)
 
     def _browse_mask(self):
-        start = self.txt_mask.text() or app_settings.LAST_PONI_DIR
+        start = self.txt_mask.text() or app_settings.DEFAULT_BROWSE_DIR
         f, _ = QFileDialog.getOpenFileName(
             self, "Select Mask File", start,
             "Mask Files (*.edf *.npy *.tif);;All Files (*)")
@@ -988,14 +1006,13 @@ class PhaseFitApp(QMainWindow):
             self.txt_mask.setText(f)
 
     def _browse_cif_dir(self):
-        start = self.txt_cif_dir.text() or app_settings.LAST_CIF_DIR
+        start = self.txt_cif_dir.text() or app_settings.DEFAULT_BROWSE_DIR
         d = QFileDialog.getExistingDirectory(self, "Select CIF Directory", start)
         if d:
-            app_settings.LAST_CIF_DIR = d
             self.txt_cif_dir.setText(d)
 
     def _browse_substrate(self):
-        start = self.txt_substrate.text() or app_settings.LAST_CIF_DIR
+        start = self.txt_substrate.text() or app_settings.DEFAULT_BROWSE_DIR
         d = QFileDialog.getExistingDirectory(self, "Select Substrate Directory", start)
         if d:
             self.txt_substrate.setText(d)

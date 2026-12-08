@@ -388,9 +388,7 @@ CONFIG_ERROR: Optional[str] = None
 TOML_FILE: Optional[str] = None
 
 # Default file browser directory (test_data has sample PONI, CIF, mask files)
-_DEFAULT_BROWSE_DIR: str = str(PROJECT_ROOT / 'tests' / 'test_data')
-LAST_PONI_DIR: str = _DEFAULT_BROWSE_DIR
-LAST_CIF_DIR: str = _DEFAULT_BROWSE_DIR
+DEFAULT_BROWSE_DIR: str = str(PROJECT_ROOT / 'tests' / 'test_data')
 LAST_TOML_DIR: str = str(PROJECT_ROOT / 'pv_configs')
 
 # UI persistence (QSettings) — see AGENTS.md "UI persistence — QSettings".
