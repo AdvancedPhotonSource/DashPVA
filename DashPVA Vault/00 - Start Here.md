@@ -22,10 +22,19 @@ DashPVA is a Python 3.11–3.12 desktop platform for streaming, analyzing, and v
 8. [[08 - Repository Map]] — directory-level source index.
 9. [[09 - Operations and Troubleshooting]] — practical startup and diagnosis.
 
+## Handoff (December 2026)
+
+Start here if you are taking over this work.
+
+- `HANDOFF.md` (repo root) — every archived branch with status, restore steps, and known gotchas.
+- [[13 - Work Update Presentation]] — final work update: what shipped, what's ready, next steps.
+- [[12 - dev-osayi vs main]] — what dev-osayi adds over main and what to check before promoting.
+- Unmerged work lives on `origin` under `archive/osayi/ready/` (15), `archive/osayi/unfinished/` (24), and `archive/osayi/superseded/` (14). The MCP work is also on its own branch, `add/mcp-workbench`.
+
 ## Active work
 
 - [[10 - Issue 86 Widget State Persistence]] — steps, status, and log for #86.
-- [[11 - MCP Server]] — MCP tools that wrap existing DashPVA methods; log and tests.
+- [[11 - MCP Server]] — MCP tools that wrap existing DashPVA methods; log and tests. Remote-control commands now cover every viewer.
 - [[11 - PR 195 Associator tolist Removal Testing]] — how the #195 `.tolist()` speed fix was tested (bench, profile, round-trip, results).
 
 ## Fast paths
@@ -69,4 +78,4 @@ DashPVA workbench
 - Contributor rules: `AGENTS.md`
 
 > [!note]
-> These notes describe the repository as reviewed on 2026-11-16. Source code remains authoritative.
+> Notes 01–09 describe the repository as reviewed on 2026-11-16; the handoff section and notes 12–13 were updated 2026-12-08. Source code remains authoritative.

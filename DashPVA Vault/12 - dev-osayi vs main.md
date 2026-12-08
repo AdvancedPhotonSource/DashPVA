@@ -3,14 +3,14 @@ tags:
   - dashpva
   - branches
   - release
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 # dev-osayi vs main
 
-Snapshot: `origin/main` @ `c530acc` vs `origin/dev-osayi` @ `2fd0a9a` (fetched 2026-12-03).
+Snapshot: `origin/main` @ `c530acc` vs `origin/dev-osayi` @ `26a5cc4` (fetched 2026-12-08).
 
-- dev-osayi is **ahead** by ~70 commits: 55 files, +9939 / −1639.
+- dev-osayi is **ahead** by 71 commits (57 excluding merges): 94 files, +14,987 / −1,639. About 2,300 of the added lines are the vault notes and `HANDOFF.md`.
 - dev-osayi is **not missing anything from main.** The 6 main-only commits are PR merge commits plus `eb9152d`, which is the same change as `f2483f6` on dev-osayi. The content of #195 and #197 is already on dev-osayi.
 - The two branches have several merge bases because of earlier `Merge origin/main into dev-osayi` commits. Squash-merge or rebase when promoting so the duplicate commits don't come along ([[project_dev_osayi_squash_to_main]]).
 
@@ -31,6 +31,11 @@ git diff --stat origin/main...origin/dev-osayi
 - `357388d` add: user-only remote-control socket so the MCP server can drive open viewers (`viewer/core/remote_control.py`)
 - `40df319` add: DashPVA MCP server with profile, config, HDF5, peak-fit and viewer-launch tools (`src/dashpva/mcp/server.py`)
 - `1c504a1` add: MCP server tool tests
+- `a9b27a7` add: remote commands for the phase fitter, RSM grid builder, HDF5 viewer and Bayesian viewers
+- `8c93972` add: remote commands for the area detector, HKL 3D, scan monitor and pyFAI viewers
+- `61989e8` change: log why a remote-control socket fails and keep test sockets in a short temp dir
+- `840a151` fix: skip MCP and workbench remote tests when their optional extras are missing
+- Also pushed on its own as `add/mcp-workbench` (same tip `a9b27a7`) for a standalone PR
 - See [[11 - MCP Server]]
 
 ### Window/session persistence (#85 parts 2–3)
@@ -79,10 +84,28 @@ git diff --stat origin/main...origin/dev-osayi
 - `8d45728` add: AGENTS.md ask-first install prompt, testing section, box-layout alignment rule
 - `75d19a2` remove: `feat:` prefix and `ca_monitor_registry.py` from AGENTS.md (prefix unused, file deleted)
 
+### Handoff docs
+- `c1f4f2e` add: `HANDOFF.md`, an index of every archived branch with status, restore steps and known gotchas
+- `795c1f4` / `41b1a40` add: this vault and the final work update presentation ([[13 - Work Update Presentation]])
+- `876ff90` / `7bc08cc` / `63d3358` / `26a5cc4` change: docs point at the archive folders and the standalone MCP branch
+
 ### Before promoting to main
 - [ ] `pyproject.toml` / `uv.lock` changed (notebooks extra): run `uv lock` again and bump the version from the last release
 - [ ] `.codex/WORKBENCH_ROI_PR_SPLIT.md` is in the diff. Decide whether it belongs on main
 - [ ] Commit `1dc434f` uses the `feat:` prefix (against the convention). Reword it if squashing
+- [ ] Decide whether the vault notes and `HANDOFF.md` belong on main or stay on dev-osayi only
+
+---
+
+## Work not on dev-osayi
+
+Everything else is preserved on `origin` under three folders. See `HANDOFF.md` at the repo root for the per-branch table.
+
+| Folder | Branches | Meaning |
+|---|---|---|
+| `archive/osayi/ready/` | 15 | Done, not merged; should rebase cleanly |
+| `archive/osayi/unfinished/` | 24 | WIP and experimental work (incl. bounded metadata processor, workflow builder, PyQt6/PySide6 ports) |
+| `archive/osayi/superseded/` | 14 | Older work that was redone on dev-osayi |
 
 ---
 
