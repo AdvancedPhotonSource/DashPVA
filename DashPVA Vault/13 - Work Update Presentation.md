@@ -179,7 +179,7 @@ grep -rn "tolist()},)" src/dashpva/consumers/hpc/meta/    # should print nothing
 
 ## 2. Ready on dev-osayi: AI assistant integration (MCP server)
 
-**What:** An MCP server that lets an AI assistant work with DashPVA directly. Now on `dev-osayi`, with remote-control commands for every viewer.
+**What:** An MCP server that lets an AI assistant work with DashPVA directly. Now on `dev-osayi`, with remote-control commands for every viewer. Also on its own branch, `add/mcp-workbench`, so it can go up as a standalone PR.
 
 - Reads the beamline profiles, configuration and HDF5 files
 - Runs peak fits and 1D analysis

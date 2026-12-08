@@ -8,7 +8,7 @@ Notes for the next maintainer. Everything here comes from git history as of 2026
 
 `dev-osayi` is **64 commits ahead of `main`** (50 excluding merge commits, 78 files, +12.7k / -1.6k lines). Main themes:
 
-- Remote-control socket and MCP server so an AI assistant can drive every viewer and the Workbench (area detector, HKL 3D, scan monitor, pyFAI, phase fitter, RSM grid builder, HDF5 viewer, Bayesian)
+- Remote-control socket and MCP server so an AI assistant can drive every viewer and the Workbench (area detector, HKL 3D, scan monitor, pyFAI, phase fitter, RSM grid builder, HDF5 viewer, Bayesian). Also pushed on its own as `add/mcp-workbench` (same tip, `a9b27a7`) for a standalone PR.
 - BaseWindow-owned persistence: geometry, docks, named inputs and session restore (#85 parts 1 to 4)
 - Workbench ROI tools: save to many files, ROI batches, per-frame center of mass, motor positions
 - Live HKL 3D grid (start/pause/resume), viewer layout and connect toggle
