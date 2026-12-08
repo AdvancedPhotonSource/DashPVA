@@ -114,6 +114,53 @@ Older work whose themes were redone on dev-osayi. **These are local only, not on
 | `archive/osayi/superseded/pv_actions` | June CA-metadata and pv_actions fixes, since reworked on dev-osayi. | 2026-06-03 | 6 + WIP | `.trees/pv_actions` |
 | `archive/osayi/superseded/issue/76` | Conda-deactivate fix for install and a scan_view monitor fix; install.sh and later work cover both. | 2026-05-26 | 2 | - |
 
+## Open PRs
+
+| PR | Branch → base | State | Notes |
+|---|---|---|---|
+| #200 | `change/agents-md-refresh` → main | open | Content already on dev-osayi |
+| #199 | `add/85-p3-session-restore` → `add/85-p2-ui-state-mixin` | open | #85 part 3; stacked on #193; content on dev-osayi |
+| #193 | `add/85-p2-ui-state-mixin` → main | open, review required | #85 part 2; content on dev-osayi |
+| #192 | `fix/workbench-2d-info-motor-positions` → main | open | Content already on dev-osayi |
+| #176 | `fix/hkl-calculation-throttle` → main | open, review required, mergeable | Not on dev-osayi (conflicts there); arrives via main |
+| #175 | `fix/area-det-close-while-live` → main | open | Not on dev-osayi (conflicts there); arrives via main |
+
+The PR branches are the original branch names on `origin`, untouched by the archive.
+
+## Plan: persistence (#85) and widget state (#86)
+
+Full detail, per-control table and log: `DashPVA Vault/10 - Issue 86 Widget State Persistence.md`.
+
+### #85 — window layout, named inputs, sessions, file-browser dirs
+
+| Part | Branch / PR | State (2026-12-08) |
+|---|---|---|
+| p1 window geometry + dock layout | #172 | Merged to main |
+| p2 named inputs in BaseWindow | #193 → main | In review. Area Detector moved onto BaseWindow; its follow-up (`archive/osayi/ready/add/85-p2-ui-state-mixin-ad`) is merged into dev-osayi. HKL 3D still fails gonzaldi's close/reopen test. |
+| p3 session restore (Workbench) | #199 → #193 | In review; on dev-osayi |
+| p4 last PONI/CIF dirs survive restart | none yet | **Uncommitted, in a local git stash**: `248d90d` ("add/85-p4-file-browser-dirs WIP", 2026-12-03) — `settings.py` (`DEFAULT_BROWSE_DIR`), `phase_fitter.py`, `pyFAI_analysis.py`. Its test `tests/unit/test_file_browser_persistence.py` is in `archive/osayi/unfinished/main-checkout-untracked`. |
+
+Next for #85:
+
+1. Get #193 reviewed and merged, then #199.
+2. p4: on a branch from dev-osayi, `git stash apply 248d90d`, **discard its `hpc_metadata_consumer.py` change** (a debug print switched on), add the test file from the archive branch, make `tests/unit/test_file_browser_persistence.py` pass, open a PR stacked on #199.
+3. Merge order: #193 → #199 → p4.
+
+### #86 — per-viewer widget state (builds on #85)
+
+#77 was closed (not planned), so its Area Detector toggle list now belongs to #86. No #86 code exists yet.
+
+| Part | Scope | Key point |
+|---|---|---|
+| 1 | Area Detector colormap | Hardcoded `viridis` and reapplied per frame; save on change, restore before the first frame |
+| 2 | Area Detector levels + autoscale | Persist autoscale; with autoscale off, restored min/max must survive incoming frames |
+| 3 | Area Detector toggles (old #77 list) | Autoscale, log scale, threshold, freeze, display ROIs, transpose, pixel order are not saved at runtime (unnamed widgets); only plotting frequency is. Fix the ones that don't persist. |
+| 4 | HKL 3D intensity + colormap | `sbox_min/max_intensity` overwritten on the first frame; LUT colormap hardcoded. Restored values must win. |
+| 5 | Viewers not on BaseWindow | Scan Monitor, Bayesian (decide in/out), HKL3DSliceWindow, ViT, AnalysisWindow, DockWindow — agree scope with the reviewer |
+| 6 | Close-out | Close/reopen unit tests per part, manual checklist, per-control owner table in the issue, close #86 with evidence |
+
+Open questions: does Part 5 include Bayesian? Colormap/levels per detector prefix or per viewer? Persist levels while autoscale is on?
+
 ## Restore one
 
 These branches are local only, so this works only in the original checkout (or a copy of it):
