@@ -20,7 +20,7 @@ Promote with a squash-merge or rebase: earlier `Merge origin/main into dev-osayi
 
 ## Archived work
 
-Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin`. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`, Near-ready work is under `archive/osayi/ready/<original-branch-name>`, and Likely superseded work was kept off `origin` (local branches on the original developer's machine only, as `archive/osayi/superseded/<original-branch-name>`). Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
+Every local branch with commits not on `dev-osayi`, and every dirty worktree, was saved as a **local branch on the original developer's machine only; none of these are on `origin`**. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`, Near-ready work under `archive/osayi/ready/<original-branch-name>`, and Likely superseded work under `archive/osayi/superseded/<original-branch-name>`. Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
 
 Extra refs:
 
@@ -28,32 +28,32 @@ Extra refs:
 - `archive/osayi/unfinished/main-checkout-untracked`: untracked files from the main checkout (`tests/unit/test_file_browser_persistence.py`, `notebooks/EPICS_Basics.ipynb`, `pv_configs/pvapy simulation.toml`, `pv_configs/s6lambda1.toml`)
 - `archive/osayi/unfinished/add/bounded-metadata-processor` also holds the offline benchmark in `benchmarks/assoc_bench/`
 
-Counts: Near-ready 15, WIP 20, Experimental 4 on `origin` (39 refs); Likely superseded 14 kept local only.
+Counts: Near-ready 15 (5 of them now merged into dev-osayi), WIP 20, Experimental 4, Likely superseded 14 (53 local refs).
 
 Unmerged commits are counted against `origin/dev-osayi` (`git cherry`, WIP commit separate).
 
 
 ### Near-ready
 
-Small and recent; each should rebase onto dev-osayi with little or no conflict. Run the tests after rebasing.
+Small and recent. On 2026-12-08 each was cherry-picked onto dev-osayi: 5 applied cleanly and passed the full test suite (marked **Merged**); the other 10 conflict with later dev-osayi work and need a manual rebase.
 
 | Ref | What it does | Last commit | Unmerged | Worktree |
 |---|---|---|---|---|
-| `archive/osayi/ready/add/85-p2-ui-state-mixin-ad` | Area detector saves all dock inputs through BaseWindow persistence, plus a note that inputs need an object name. Small, recent follow-up to the persistence work already on dev-osayi. | 2026-12-01 | 4 | `trees/ui-state` |
+| `archive/osayi/ready/add/85-p2-ui-state-mixin-ad` | **Merged into dev-osayi 2026-12-08.** Area detector saves all dock inputs through BaseWindow persistence, plus a note that inputs need an object name. Small, recent follow-up to the persistence work already on dev-osayi. | 2026-12-01 | 4 | `trees/ui-state` |
 | `archive/osayi/ready/add/area-det-docs` | In-app documentation pages: area detector plus new pages for bayesian, phase fitter, pyFAI, scan view, ViT, HKL 3D and RSM grid viewers. | 2026-11-03 | 2 + WIP | `trees/ad-doc` |
 | `archive/osayi/ready/fix/workbench-histogram-ticks` | Workbench histogram gradient matches the selected colormap. Check against the colormap fix already on dev-osayi before applying. | 2026-10-30 | 1 | - |
 | `archive/osayi/ready/fix/notebook-quickstart` | Newer DashAnalysis quickstart work: load_data file_range, remove_background peak/background ROIs, plot_capacitance for bluesky master files. Earlier parts are already on dev-osayi. | 2026-10-21 | 4 | - |
 | `archive/osayi/ready/fix/area-det-close-while-live` | Cleans up PV poller threads and camonitors when the area detector closes during a live stream, so nothing outlives the window. | 2026-10-09 | 5 | - |
 | `archive/osayi/ready/fix/hkl-calculation-throttle` | Throttles live HKL updates to 500 ms and de-duplicates repeated HKL error logs; restores explicit HKL.SPEC energy/UB channels. | 2026-10-09 | 3 | - |
 | `archive/osayi/ready/change/retire-3d-slice-window` | Removes the old 3D slice window, its button, controls dialog and .ui files (a post-analysis loader outside the live pipeline). | 2026-09-16 | 1 | - |
-| `archive/osayi/ready/ci/version-bump` | Workflow that patch-bumps pyproject.toml on each merge to main (skips merges that already bumped). | 2026-09-16 | 1 | - |
-| `archive/osayi/ready/change/remove-dead-code` | Removes the unreferenced hkl_slice_2d_view and the duplicate "2D Scan Visualization" launcher entry. | 2026-09-14 | 2 | - |
+| `archive/osayi/ready/ci/version-bump` | **Merged into dev-osayi 2026-12-08.** Workflow that patch-bumps pyproject.toml on each merge to main (skips merges that already bumped). | 2026-09-16 | 1 | - |
+| `archive/osayi/ready/change/remove-dead-code` | **Merged into dev-osayi 2026-12-08.** Removes the unreferenced hkl_slice_2d_view and the duplicate "2D Scan Visualization" launcher entry. | 2026-09-14 | 2 | - |
 | `archive/osayi/ready/fix/mouse-move-throttle` | Throttles mouse readouts in the area detector, ViT viewer and workbench 3D drags; moves the HKL toggle to an "Enable HKL" checkbox. | 2026-09-14 | 3 | - |
 | `archive/osayi/ready/fix/intel-mac-torch` | Pins torch on Intel macOS (upstream dropped wheels) and sets a floor elsewhere. | 2026-08-28 | 1 | - |
 | `archive/osayi/ready/ci/ruff-check` | GitHub Action that runs ruff on every PR, plus the cleanup that gives it a green baseline. | 2026-07-29 | 2 | `.trees/ci-ruff` |
 | `archive/osayi/ready/fix/mask-dock-consolidation` | Moves area-detector mask handlers and wiring from the viewer into docks/mask_dock.py (follows the dock-owns-its-logic rule). | 2026-07-23 | 1 | - |
-| `archive/osayi/ready/issue/84` | Colors the PV input box by connection status. | 2026-07-21 | 1 | `.trees/issue-84` |
-| `archive/osayi/ready/fix/rsm-receiver-queue` | Gives the RSM analysis consumer a receiver queue so slow processing does not drop frames (single commit). | 2026-07-15 | 1 | - |
+| `archive/osayi/ready/issue/84` | **Merged into dev-osayi 2026-12-08.** Colors the PV input box by connection status. | 2026-07-21 | 1 | `.trees/issue-84` |
+| `archive/osayi/ready/fix/rsm-receiver-queue` | **Merged into dev-osayi 2026-12-08.** Gives the RSM analysis consumer a receiver queue so slow processing does not drop frames (single commit). | 2026-07-15 | 1 | - |
 
 ### WIP
 
@@ -116,13 +116,14 @@ Older work whose themes were redone on dev-osayi. **These are local only, not on
 
 ## Restore one
 
+These branches are local only, so this works only in the original checkout (or a copy of it):
+
 ```bash
-git fetch origin archive/osayi/<b>
-git switch -c <b> origin/archive/osayi/<b>
-git rebase origin/dev-osayi
+git switch -c <b> archive/osayi/<folder>/<b>
+git rebase dev-osayi
 ```
 
-`<b>` always includes its folder prefix (`ready/` or `unfinished/`) (for example `git switch -c issue/118 origin/archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
+`<folder>` is `ready`, `unfinished` or `superseded` (for example `git switch -c issue/118 archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
 
 Worktree paths in the tables are relative to the repo root and may no longer exist on another machine.
 
