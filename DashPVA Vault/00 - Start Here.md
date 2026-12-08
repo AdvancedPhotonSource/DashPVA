@@ -29,7 +29,7 @@ Start here if you are taking over this work.
 - `HANDOFF.md` (repo root) — every archived branch with status, restore steps, and known gotchas.
 - [[13 - Work Update Presentation]] — final work update: what shipped, what's ready, next steps.
 - [[12 - dev-osayi vs main]] — what dev-osayi adds over main and what to check before promoting.
-- Unmerged work is kept as local branches only (not on `origin`) under `archive/osayi/ready/` (15, of which 5 are now merged into dev-osayi), `archive/osayi/unfinished/` (24) and `archive/osayi/superseded/` (14). The MCP work is also on its own branch, `add/mcp-workbench`.
+- Unmerged work is kept as local branches only (not on `origin`) under `archive/osayi/ready/` (15, of which 6 are now merged into dev-osayi), `archive/osayi/unfinished/` (24) and `archive/osayi/superseded/` (14). The MCP work is also on its own branch, `add/mcp-workbench`.
 
 ## Active work
 

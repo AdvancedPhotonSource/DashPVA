@@ -99,11 +99,11 @@ git diff --stat origin/main...origin/dev-osayi
 
 ## Work not on dev-osayi
 
-Everything else is kept as local branches only (not on `origin`), in three folders. Five ready branches were merged into dev-osayi on 2026-12-08. See `HANDOFF.md` at the repo root for the per-branch table.
+Everything else is kept as local branches only (not on `origin`), in three folders. Six ready branches were merged into dev-osayi on 2026-12-08. See `HANDOFF.md` at the repo root for the per-branch table.
 
 | Folder | Branches | Meaning |
 |---|---|---|
-| `archive/osayi/ready/` (local only) | 15 | Done; 5 merged into dev-osayi, 10 conflict and need a manual rebase |
+| `archive/osayi/ready/` (local only) | 15 | Done; 6 merged into dev-osayi, 9 conflict and need a manual rebase |
 | `archive/osayi/unfinished/` (local only) | 24 | WIP and experimental work (incl. bounded metadata processor, workflow builder, PyQt6/PySide6 ports) |
 | `archive/osayi/superseded/` (local only) | 14 | Older work that was redone on dev-osayi; not on `origin` |
 

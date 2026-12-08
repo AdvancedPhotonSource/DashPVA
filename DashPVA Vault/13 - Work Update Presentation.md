@@ -323,7 +323,7 @@ Frame 17   exposure covers 1.700 to 1.800 s
 
 | Group | Branches | Meaning |
 |---|---|---|
-| Near-ready (`ready/`, 5 now merged) | 15 | Small and recent, should rebase cleanly |
+| Near-ready (`ready/`, 6 now merged) | 15 | Small and recent, should rebase cleanly |
 | WIP (`unfinished/`) | 20 | Unfinished or stacked work, including the workflow builder, bounded processor and the 3D slice chain |
 | Experimental (`unfinished/`) | 4 | PyQt6 and PySide6 ports, Taichi 3D, dash-ai SAM plugin |
 | Likely superseded (`superseded/`) | 14 | Older work redone on `dev-osayi`, mostly the persistence stacks |
@@ -347,7 +347,7 @@ git rebase origin/dev-osayi
 | Changes ready on dev branch | 50 (64 commits including merges) |
 | Files touched on dev branch | 78 (+12,700 / −1,600 lines) |
 | New automated test files | 20 |
-| Branches preserved as local `archive/osayi/*` | 53 (5 ready ones merged) |
+| Branches preserved as local `archive/osayi/*` | 53 (6 ready ones merged) |
 
 **Highlights**
 

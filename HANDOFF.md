@@ -28,14 +28,14 @@ Extra refs:
 - `archive/osayi/unfinished/main-checkout-untracked`: untracked files from the main checkout (`tests/unit/test_file_browser_persistence.py`, `notebooks/EPICS_Basics.ipynb`, `pv_configs/pvapy simulation.toml`, `pv_configs/s6lambda1.toml`)
 - `archive/osayi/unfinished/add/bounded-metadata-processor` also holds the offline benchmark in `benchmarks/assoc_bench/`
 
-Counts: Near-ready 15 (5 of them now merged into dev-osayi), WIP 20, Experimental 4, Likely superseded 14 (53 local refs).
+Counts: Near-ready 15 (6 of them now merged into dev-osayi), WIP 20, Experimental 4, Likely superseded 14 (53 local refs).
 
 Unmerged commits are counted against `origin/dev-osayi` (`git cherry`, WIP commit separate).
 
 
 ### Near-ready
 
-Small and recent. On 2026-12-08 each was cherry-picked onto dev-osayi: 5 applied cleanly and passed the full test suite (marked **Merged**); the other 10 conflict with later dev-osayi work and need a manual rebase.
+Small and recent. On 2026-12-08 each was cherry-picked onto dev-osayi: 5 applied cleanly and passed the full test suite, and `fix/intel-mac-torch` was merged by hand (marked **Merged**); the other 9 conflict with later dev-osayi work and need a manual rebase.
 
 | Ref | What it does | Last commit | Unmerged | Worktree |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ Small and recent. On 2026-12-08 each was cherry-picked onto dev-osayi: 5 applied
 | `archive/osayi/ready/ci/version-bump` | **Merged into dev-osayi 2026-12-08.** Workflow that patch-bumps pyproject.toml on each merge to main (skips merges that already bumped). | 2026-09-16 | 1 | - |
 | `archive/osayi/ready/change/remove-dead-code` | **Merged into dev-osayi 2026-12-08.** Removes the unreferenced hkl_slice_2d_view and the duplicate "2D Scan Visualization" launcher entry. | 2026-09-14 | 2 | - |
 | `archive/osayi/ready/fix/mouse-move-throttle` | Throttles mouse readouts in the area detector, ViT viewer and workbench 3D drags; moves the HKL toggle to an "Enable HKL" checkbox. | 2026-09-14 | 3 | - |
-| `archive/osayi/ready/fix/intel-mac-torch` | Pins torch on Intel macOS (upstream dropped wheels) and sets a floor elsewhere. | 2026-08-28 | 1 | - |
+| `archive/osayi/ready/fix/intel-mac-torch` | **Merged into dev-osayi 2026-12-08** (torch pins only; its 1.0.7 version bump was dropped since dev-osayi is at 1.1.0). Pins torch on Intel macOS (upstream dropped wheels) and sets a floor elsewhere. | 2026-08-28 | 1 | - |
 | `archive/osayi/ready/ci/ruff-check` | GitHub Action that runs ruff on every PR, plus the cleanup that gives it a green baseline. | 2026-07-29 | 2 | `.trees/ci-ruff` |
 | `archive/osayi/ready/fix/mask-dock-consolidation` | Moves area-detector mask handlers and wiring from the viewer into docks/mask_dock.py (follows the dock-owns-its-logic rule). | 2026-07-23 | 1 | - |
 | `archive/osayi/ready/issue/84` | **Merged into dev-osayi 2026-12-08.** Colors the PV input box by connection status. | 2026-07-21 | 1 | `.trees/issue-84` |
