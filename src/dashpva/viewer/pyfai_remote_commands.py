@@ -55,8 +55,7 @@ def pyfai_commands(win) -> dict:
             raise FileNotFoundError(f"no PONI file at {path}")
         win.ai = pyFAI.load(path)
         win.poni_file = path
-        win.config["last_poni_file"] = path
-        win.save_config()
+        win.poni_path.setText(path)
         win.update_metadata()
         return get_calibration()
 

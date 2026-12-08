@@ -49,8 +49,6 @@ def window(qapp, monkeypatch, tmp_path, tmp_path_factory):
     monkeypatch.setattr(app_settings, "REMOTE_CONTROL_DIR", tmp_path_factory.mktemp("rc"))
     monkeypatch.setattr(pyFAI_analysis.pva, "Channel", FakeChannel)
     monkeypatch.setattr(PyFAIAnalysisWindow, "_init_pv_publisher", lambda self: setattr(self, "pv_server", None))
-    monkeypatch.setattr(PyFAIAnalysisWindow, "load_config", lambda self: setattr(self, "config", {}))
-    monkeypatch.setattr(PyFAIAnalysisWindow, "save_config", lambda self: None)
     win = PyFAIAnalysisWindow()
     win.show()
     qapp.processEvents()
@@ -76,7 +74,7 @@ def test_calibration_mask_and_settings(window):
 
     calib = cmd["load_poni"](PONI)
     assert calib["dist"] == pytest.approx(0.24368, abs=1e-5)
-    assert window.config["last_poni_file"] == PONI
+    assert window.poni_path.text() == PONI
     assert "2022-3_calib.poni" in window.metadata_panel.toPlainText()
 
     mask = cmd["set_mask"](MASK)
