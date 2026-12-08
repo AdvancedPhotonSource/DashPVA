@@ -99,13 +99,13 @@ git diff --stat origin/main...origin/dev-osayi
 
 ## Work not on dev-osayi
 
-Everything else is preserved on `origin` under three folders. See `HANDOFF.md` at the repo root for the per-branch table.
+Everything else is preserved on `origin` under two folders; superseded work was kept local only. See `HANDOFF.md` at the repo root for the per-branch table.
 
 | Folder | Branches | Meaning |
 |---|---|---|
 | `archive/osayi/ready/` | 15 | Done, not merged; should rebase cleanly |
 | `archive/osayi/unfinished/` | 24 | WIP and experimental work (incl. bounded metadata processor, workflow builder, PyQt6/PySide6 ports) |
-| `archive/osayi/superseded/` | 14 | Older work that was redone on dev-osayi |
+| `archive/osayi/superseded/` (local only) | 14 | Older work that was redone on dev-osayi; not on `origin` |
 
 ---
 

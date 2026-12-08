@@ -320,14 +320,14 @@ Frame 17   exposure covers 1.700 to 1.800 s
 
 **`dev-osayi`** is the integration branch (flow: `main` ← `dev` ← `dev-osayi`). It holds all finished work: 50 changes ahead of main, 78 files, 20 new test files. Promote it to main with a squash-merge or rebase.
 
-**`archive/osayi/*`** holds everything not on `dev-osayi`: 53 branches. The 24 unfinished ones (WIP and Experimental) are under `archive/osayi/unfinished/<original-branch-name>`, the 15 near-ready ones are under `archive/osayi/ready/<original-branch-name>`, and the 14 likely-superseded ones are under `archive/osayi/superseded/<original-branch-name>`. Uncommitted work in worktrees was committed first as `wip: uncommitted changes preserved before handoff`.
+**`archive/osayi/*`** holds the unmerged work worth keeping: 39 branches on `origin`. The 24 unfinished ones (WIP and Experimental) are under `archive/osayi/unfinished/<original-branch-name>`, the 15 near-ready ones are under `archive/osayi/ready/<original-branch-name>`. The 14 likely-superseded ones were kept as local branches only, not on `origin`. Uncommitted work in worktrees was committed first as `wip: uncommitted changes preserved before handoff`.
 
 | Group | Branches | Meaning |
 |---|---|---|
 | Near-ready (`ready/`) | 15 | Small and recent, should rebase cleanly |
 | WIP (`unfinished/`) | 20 | Unfinished or stacked work, including the workflow builder, bounded processor and the 3D slice chain |
 | Experimental (`unfinished/`) | 4 | PyQt6 and PySide6 ports, Taichi 3D, dash-ai SAM plugin |
-| Likely superseded (`superseded/`) | 14 | Older work redone on `dev-osayi`, mostly the persistence stacks |
+| Likely superseded (local only) | 14 | Older work redone on `dev-osayi`, mostly the persistence stacks |
 
 **Read `HANDOFF.md`** at the repo root first. It lists every archive branch with a one-line description, last commit date, unmerged commit count and status, and has the restore commands and known gotchas (SAM weights not committed, short pytest `--basetemp`, mcp pinned `<2`, the bounded processor boundary bug, the arm-detector TODO).
 
@@ -349,7 +349,7 @@ git rebase origin/dev-osayi
 | Changes ready on dev branch | 50 (64 commits including merges) |
 | Files touched on dev branch | 78 (+12,700 / −1,600 lines) |
 | New automated test files | 20 |
-| Branches preserved as `archive/osayi/*` | 53 |
+| Branches preserved as `archive/osayi/*` on origin | 39 (+14 superseded kept local) |
 
 **Highlights**
 

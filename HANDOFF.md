@@ -20,7 +20,7 @@ Promote with a squash-merge or rebase: earlier `Merge origin/main into dev-osayi
 
 ## Archived work
 
-Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin`. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`, Near-ready work is under `archive/osayi/ready/<original-branch-name>`, and Likely superseded work is under `archive/osayi/superseded/<original-branch-name>`. Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
+Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin`. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`, Near-ready work is under `archive/osayi/ready/<original-branch-name>`, and Likely superseded work was kept off `origin` (local branches on the original developer's machine only, as `archive/osayi/superseded/<original-branch-name>`). Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
 
 Extra refs:
 
@@ -28,7 +28,7 @@ Extra refs:
 - `archive/osayi/unfinished/main-checkout-untracked`: untracked files from the main checkout (`tests/unit/test_file_browser_persistence.py`, `notebooks/EPICS_Basics.ipynb`, `pv_configs/pvapy simulation.toml`, `pv_configs/s6lambda1.toml`)
 - `archive/osayi/unfinished/add/bounded-metadata-processor` also holds the offline benchmark in `benchmarks/assoc_bench/`
 
-Counts: Near-ready 15, WIP 20, Experimental 4, Likely superseded 14 (total 53 refs).
+Counts: Near-ready 15, WIP 20, Experimental 4 on `origin` (39 refs); Likely superseded 14 kept local only.
 
 Unmerged commits are counted against `origin/dev-osayi` (`git cherry`, WIP commit separate).
 
@@ -95,7 +95,7 @@ Exploratory. Not intended to merge as-is.
 
 ### Likely superseded
 
-Older work whose themes were redone on dev-osayi. Read the note before deleting; some have a leftover piece worth cherry-picking.
+Older work whose themes were redone on dev-osayi. **These are local only, not on `origin`.** The table is kept as a record; a couple have a leftover piece that was noted.
 
 | Ref | What it does | Last commit | Unmerged | Worktree |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@ git switch -c <b> origin/archive/osayi/<b>
 git rebase origin/dev-osayi
 ```
 
-`<b>` always includes its folder prefix (`ready/`, `unfinished/` or `superseded/`) (for example `git switch -c issue/118 origin/archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
+`<b>` always includes its folder prefix (`ready/` or `unfinished/`) (for example `git switch -c issue/118 origin/archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
 
 Worktree paths in the tables are relative to the repo root and may no longer exist on another machine.
 
