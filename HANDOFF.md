@@ -20,7 +20,7 @@ Promote with a squash-merge or rebase: earlier `Merge origin/main into dev-osayi
 
 ## Archived work
 
-Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin`. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`, Near-ready work is under `archive/osayi/ready/<original-branch-name>`, and Likely superseded work is under `archive/osayi/<original-branch-name>`. Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
+Every local branch with commits not on `dev-osayi`, and every dirty worktree, was pushed to `origin`. Unfinished work (the WIP and Experimental groups below) is under `archive/osayi/unfinished/<original-branch-name>`, Near-ready work is under `archive/osayi/ready/<original-branch-name>`, and Likely superseded work is under `archive/osayi/superseded/<original-branch-name>`. Dirty worktrees were committed first as `wip: uncommitted changes preserved before handoff`; those commits are counted as "+ WIP" and the date for such branches is the last real commit (for WIP-only branches it is the preservation date, 2026-12-08).
 
 Extra refs:
 
@@ -99,20 +99,20 @@ Older work whose themes were redone on dev-osayi. Read the note before deleting;
 
 | Ref | What it does | Last commit | Unmerged | Worktree |
 |---|---|---|---|---|
-| `archive/osayi/add/workbench-reusable-rois` | Reusable workbench ROIs and multi-file extraction. dev-osayi has ROI batches and multi-file ROI save, which cover the same ground. | 2026-10-07 | 1 | - |
-| `archive/osayi/change/remove-unreferenced-ui` | Same two removals as change/remove-dead-code; use that one. | 2026-09-16 | 2 | - |
-| `archive/osayi/issue/85` | Original #85 persistence branch (28 commits) plus ROI geometry written to the HDF5 file. Persistence parts superseded by add/85-p1..p4 on dev-osayi; the ROI write helper may be worth checking. | 2026-09-14 | 28 | - |
-| `archive/osayi/change/base-window-restore` | BaseWindow restores geometry, docks, inputs and session itself. Superseded by add/85-p1..p4 and the UiStateMixin-into-BaseWindow refactor, all on dev-osayi. Same tip as change/ui-state-persistence. | 2026-09-11 | 23 | - |
-| `archive/osayi/change/scan-monitor` | Scan Monitor rework as a BaseWindow subclass on top of the persistence stack. Persistence parts superseded; scan-flag adoption and dead-code removals may still be worth picking. | 2026-09-11 | 25 | - |
-| `archive/osayi/change/ui-state-persistence` | Earlier persistence stack, identical tip to change/base-window-restore. Superseded by the same dev-osayi work. | 2026-09-11 | 23 | - |
-| `archive/osayi/fix/cpu-usage-hkl-mouse` | "Enable HKL" checkbox in the Mouse Position dock; included in fix/mouse-move-throttle. | 2026-08-31 | 1 | `.trees/cpu-usage` |
-| `archive/osayi/fix/hkl3d-cpu-usage` | 35-commit HKL 3D branch. Live grid, IOC caput adoption, close gate and orientation guide are already on dev-osayi in rewritten form. Colormap combo and a few smaller fixes may remain. | 2026-08-31 | 35 | `.trees/hkl3d-cpu` |
-| `archive/osayi/issue/94` | Throttles HKL calculation to 10 Hz; superseded by fix/hkl-calculation-throttle. | 2026-06-30 | 2 + WIP | `.trees/issue-94` |
-| `archive/osayi/documentation` | Older docs and Config tab edit tracking (diff-confirm on apply). Docs superseded by add/area-det-docs and the documentation dialog on dev-osayi; Config tab edit tracking may remain unmerged. | 2026-06-23 | 4 + WIP | `.trees/documentation` |
-| `archive/osayi/path-fixes` | Single Config tab edit-tracking commit, also contained in documentation. | 2026-06-22 | 1 | - |
-| `archive/osayi/fix/settings-path` | BaseHpcProcessor and BaseMetaAssociator base classes; superseded by issue/99 and consumers/core on dev-osayi. | 2026-06-05 | 1 | - |
-| `archive/osayi/pv_actions` | June CA-metadata and pv_actions fixes, since reworked on dev-osayi. | 2026-06-03 | 6 + WIP | `.trees/pv_actions` |
-| `archive/osayi/issue/76` | Conda-deactivate fix for install and a scan_view monitor fix; install.sh and later work cover both. | 2026-05-26 | 2 | - |
+| `archive/osayi/superseded/add/workbench-reusable-rois` | Reusable workbench ROIs and multi-file extraction. dev-osayi has ROI batches and multi-file ROI save, which cover the same ground. | 2026-10-07 | 1 | - |
+| `archive/osayi/superseded/change/remove-unreferenced-ui` | Same two removals as change/remove-dead-code; use that one. | 2026-09-16 | 2 | - |
+| `archive/osayi/superseded/issue/85` | Original #85 persistence branch (28 commits) plus ROI geometry written to the HDF5 file. Persistence parts superseded by add/85-p1..p4 on dev-osayi; the ROI write helper may be worth checking. | 2026-09-14 | 28 | - |
+| `archive/osayi/superseded/change/base-window-restore` | BaseWindow restores geometry, docks, inputs and session itself. Superseded by add/85-p1..p4 and the UiStateMixin-into-BaseWindow refactor, all on dev-osayi. Same tip as change/ui-state-persistence. | 2026-09-11 | 23 | - |
+| `archive/osayi/superseded/change/scan-monitor` | Scan Monitor rework as a BaseWindow subclass on top of the persistence stack. Persistence parts superseded; scan-flag adoption and dead-code removals may still be worth picking. | 2026-09-11 | 25 | - |
+| `archive/osayi/superseded/change/ui-state-persistence` | Earlier persistence stack, identical tip to change/base-window-restore. Superseded by the same dev-osayi work. | 2026-09-11 | 23 | - |
+| `archive/osayi/superseded/fix/cpu-usage-hkl-mouse` | "Enable HKL" checkbox in the Mouse Position dock; included in fix/mouse-move-throttle. | 2026-08-31 | 1 | `.trees/cpu-usage` |
+| `archive/osayi/superseded/fix/hkl3d-cpu-usage` | 35-commit HKL 3D branch. Live grid, IOC caput adoption, close gate and orientation guide are already on dev-osayi in rewritten form. Colormap combo and a few smaller fixes may remain. | 2026-08-31 | 35 | `.trees/hkl3d-cpu` |
+| `archive/osayi/superseded/issue/94` | Throttles HKL calculation to 10 Hz; superseded by fix/hkl-calculation-throttle. | 2026-06-30 | 2 + WIP | `.trees/issue-94` |
+| `archive/osayi/superseded/documentation` | Older docs and Config tab edit tracking (diff-confirm on apply). Docs superseded by add/area-det-docs and the documentation dialog on dev-osayi; Config tab edit tracking may remain unmerged. | 2026-06-23 | 4 + WIP | `.trees/documentation` |
+| `archive/osayi/superseded/path-fixes` | Single Config tab edit-tracking commit, also contained in documentation. | 2026-06-22 | 1 | - |
+| `archive/osayi/superseded/fix/settings-path` | BaseHpcProcessor and BaseMetaAssociator base classes; superseded by issue/99 and consumers/core on dev-osayi. | 2026-06-05 | 1 | - |
+| `archive/osayi/superseded/pv_actions` | June CA-metadata and pv_actions fixes, since reworked on dev-osayi. | 2026-06-03 | 6 + WIP | `.trees/pv_actions` |
+| `archive/osayi/superseded/issue/76` | Conda-deactivate fix for install and a scan_view monitor fix; install.sh and later work cover both. | 2026-05-26 | 2 | - |
 
 ## Restore one
 
@@ -122,7 +122,7 @@ git switch -c <b> origin/archive/osayi/<b>
 git rebase origin/dev-osayi
 ```
 
-For unfinished or near-ready work, `<b>` includes the `unfinished/` or `ready/` prefix (for example `git switch -c issue/118 origin/archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
+`<b>` always includes its folder prefix (`ready/`, `unfinished/` or `superseded/`) (for example `git switch -c issue/118 origin/archive/osayi/unfinished/issue/118`). Keep the original name with its slashes (for example `fix/foo`). Drop the `wip: uncommitted changes preserved before handoff` commit or squash it into a real commit message before opening a PR. For the issue/118 chain, rebase the base branch first, then the ones stacked on it.
 
 Worktree paths in the tables are relative to the repo root and may no longer exist on another machine.
 
