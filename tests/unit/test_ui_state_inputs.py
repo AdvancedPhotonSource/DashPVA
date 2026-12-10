@@ -130,9 +130,10 @@ def test_opting_out_writes_nothing(qapp):
 
 def test_a_corrupt_stored_blob_is_ignored(qapp):
     w = _Form()
+    w.edit.setText("testing")
     QSettings("DashPVA", "_Form").setValue("inputs", "not json{")
     w.restore_inputs()            # must not raise
-    assert w.edit.text() == ""
+    assert w.edit.text() == "testing"
 
 
 class _Window(BaseWindow):
