@@ -24,6 +24,7 @@ A base class for all main window interfaces in the DashPVA application.
 Provides common functionality and consistent behavior across all windows.
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -35,11 +36,20 @@ from PyQt5 import uic
 from PyQt5.QtCore import QSettings, Qt, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (
     QAction,
+    QCheckBox,
+    QComboBox,
+    QDoubleSpinBox,
     QFileDialog,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMenuBar,
     QMessageBox,
+    QRadioButton,
+    QSlider,
+    QSpinBox,
+    QSplitter,
+    QTabWidget,
 )
 
 import dashpva.settings as app_settings
@@ -75,6 +85,23 @@ class BaseWindow(QMainWindow):
     #: set changed -- Qt drops a saved state whose version does not match, and a
     #: number shared across viewers would retire every other layout as well.
     dock_state_version: int = app_settings.DOCK_STATE_VERSION
+
+    #: objectNames never persisted as inputs (per class; extend in subclasses).
+    persist_input_skip: set = set()
+
+    #: Widget type -> (getter, setter) for named-input persistence. Splitters are
+    #: included, so splitter positions persist alongside the plain inputs.
+    _INPUT_ACCESSORS = (
+        (QLineEdit, lambda w: w.text(), lambda w, v: w.setText(str(v))),
+        (QComboBox, lambda w: w.currentText(), None),          # setter needs a lookup
+        (QDoubleSpinBox, lambda w: w.value(), lambda w, v: w.setValue(float(v))),
+        (QSpinBox, lambda w: w.value(), lambda w, v: w.setValue(int(v))),
+        (QCheckBox, lambda w: w.isChecked(), lambda w, v: w.setChecked(bool(v))),
+        (QRadioButton, lambda w: w.isChecked(), lambda w, v: w.setChecked(bool(v))),
+        (QSlider, lambda w: w.value(), lambda w, v: w.setValue(int(v))),
+        (QTabWidget, lambda w: w.currentIndex(), lambda w, v: w.setCurrentIndex(int(v))),
+        (QSplitter, lambda w: w.sizes(), lambda w, v: w.setSizes([int(x) for x in v])),
+    )
 
     def __init__(self, ui_file_name=None, viewer_name=None, log_manager: LogManager = None,
                  visible_actions=_SHOW_ALL, size_policy: dict = None):
@@ -476,6 +503,13 @@ class BaseWindow(QMainWindow):
         self._cpu_label = QLabel("CPU: -%")
         self._gpu_label = QLabel("GPU: N/A")
         self._runtime_label = QLabel("Runtime: 0s")
+        self._mem_label = QLabel("RAM: -")
+        self._mem_label.setObjectName("perfMemory")
+        self._mem_label.setToolTip(
+            "Memory used by this window's process, and its share of the machine's RAM. "
+            "Orange/red means frame caches are large — lower the cache size or clear caches."
+        )
+        sb.addPermanentWidget(self._mem_label)
         sb.addPermanentWidget(self._cpu_label)
         sb.addPermanentWidget(self._gpu_label)
         sb.addPermanentWidget(self._runtime_label)
@@ -517,9 +551,43 @@ class BaseWindow(QMainWindow):
                     gpu_text = f"GPU: {int(val)}%"
         self._gpu_label.setText(gpu_text)
 
+        self._update_memory_label()
+
         # Runtime
         elapsed = int(time.monotonic() - self._start_time)
         self._runtime_label.setText(f"Runtime: {elapsed}s")
+
+    def _update_memory_label(self):
+        """Resident memory of this process from /proc (Linux); hidden elsewhere."""
+        try:
+            rss_kb = total_kb = None
+            with open("/proc/self/status", "r") as f:
+                for line in f:
+                    if line.startswith("VmRSS:"):
+                        rss_kb = int(line.split()[1])
+                        break
+            with open("/proc/meminfo", "r") as f:
+                for line in f:
+                    if line.startswith("MemTotal:"):
+                        total_kb = int(line.split()[1])
+                        break
+        except (OSError, ValueError):
+            self._mem_label.hide()
+            return
+        if not rss_kb or not total_kb:
+            self._mem_label.hide()
+            return
+        fraction = rss_kb / total_kb
+        level = (
+            "error" if fraction >= app_settings.MEMORY_ERROR_FRACTION
+            else "warning" if fraction >= app_settings.MEMORY_WARN_FRACTION
+            else "normal"
+        )
+        self._mem_label.setText(f"RAM: {rss_kb / 1048576:.1f} GB ({fraction:.0%})")
+        if self._mem_label.property("memoryLevel") != level:
+            self._mem_label.setProperty("memoryLevel", level)
+            self._mem_label.style().unpolish(self._mem_label)
+            self._mem_label.style().polish(self._mem_label)
 
     def setup_window_properties(self, title, width=800, height=600):
         """
@@ -650,16 +718,84 @@ class BaseWindow(QMainWindow):
     # ---- Machine-local UI persistence (QSettings, per viewer type) ----
 
     def _qsettings(self) -> QSettings:
-        """QSettings scoped to this viewer type (org "DashPVA")."""
+        """QSettings scoped to this window's type (org "DashPVA")."""
         return QSettings("DashPVA", type(self).__name__)
 
+    def _persisted_inputs(self):
+        """Yield ``(name, widget, getter, setter)`` for every persistable input.
+
+        Anything without a stable objectName is skipped: Qt's internal children
+        are named ``qt_*``, and unnamed designer widgets have no key to store
+        them under. ``seen`` guards against a widget matching twice.
+        """
+        seen = set()
+        for cls, getter, setter in self._INPUT_ACCESSORS:
+            for w in self.findChildren(cls):
+                name = w.objectName()
+                if (not name or name.startswith('qt_') or name in seen
+                        or name in self.persist_input_skip):
+                    continue
+                seen.add(name)
+                yield name, w, getter, setter
+
+    def session_inputs(self) -> dict:
+        """Current value of every named input, keyed by objectName."""
+        values = {}
+        for name, w, getter, _ in self._persisted_inputs():
+            try:
+                values[name] = getter(w)
+            except Exception:
+                pass
+        return values
+
+    def apply_session_inputs(self, values: dict) -> None:
+        """Re-apply saved input values, skipping anything that no longer fits."""
+        for name, w, _, setter in self._persisted_inputs():
+            if name not in values:
+                continue
+            value = values[name]
+            try:
+                if isinstance(w, QComboBox):
+                    # Items may be populated at runtime; only restore a choice
+                    # that actually exists, never inject a new one.
+                    idx = w.findText(str(value))
+                    if idx >= 0:
+                        w.setCurrentIndex(idx)
+                    elif w.isEditable():
+                        w.setEditText(str(value))
+                elif setter is not None:
+                    setter(w, value)
+            except Exception:
+                pass
+
+    def save_inputs(self) -> None:
+        """Write the named inputs' values to this window's store."""
+        if not self.persist_state:
+            return
+        self._qsettings().setValue("inputs", json.dumps(self.session_inputs()))
+
+    def restore_inputs(self) -> None:
+        """Re-apply the input values saved by the previous session."""
+        if not self.persist_state:
+            return
+        raw = self._qsettings().value("inputs")
+        if not raw:
+            return
+        try:
+            values = json.loads(raw)
+        except (TypeError, ValueError):
+            return
+        if isinstance(values, dict) and values:
+            self.apply_session_inputs(values)
+
     def save_layout(self) -> None:
-        """Persist window geometry and dock layout."""
+        """Persist window geometry, dock layout and the named inputs."""
         if not self.persist_state:
             return
         s = self._qsettings()
         s.setValue("geometry", self.saveGeometry())
         s.setValue("dock_state", self.saveState(self.dock_state_version))
+        self.save_inputs()
 
     def restore_geometry(self) -> None:
         """Restore window geometry, clamped to the current screen.
@@ -708,6 +844,7 @@ class BaseWindow(QMainWindow):
         if not self.persist_state:
             return
         self.restore_layout()
+        self.restore_inputs()
 
     def restore_layout(self) -> None:
         """Geometry and docks together, for windows whose docks already exist."""

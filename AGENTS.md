@@ -102,6 +102,8 @@ def closeEvent(self, event):
 
 For dock layout, bump a module-level `_DOCK_STATE_VERSION` integer whenever the dock set changes — `restoreState` silently rejects mismatched versions.
 
+**Inputs need an object name to persist.** `BaseWindow` saves every input widget (line edits, combos, spin boxes, check boxes, radio buttons, sliders, tabs, splitters) keyed by its `objectName`, and silently skips any widget without one. When a dock or window builds inputs in Python, call `setObjectName(...)` on each; names must be unique across the whole window, so prefix dock-local names (`waterfall_chk_log`). List inputs that must always start at their default in the viewer's `persist_input_skip`.
+
 **Seed scripts** — `QSettings` stores UI state only. Application-level defaults (paths, profile JSON blobs, DB sections) are seeded into `dashpva.db` via the scripts in `src/dashpva/scripts/`. If you need to add or change a default value in the database, edit the appropriate seed script there:
 
 - `seed_settings_defaults_sql.py` — app-level settings tree (paths, consumer names, APP_DATA sections)
