@@ -150,8 +150,9 @@ class TestGeometryRefactorEquivalence:
             axis.create_dataset("POSITION", data=1)
             positions = converter.get_motor_positions(h5_file, frame=0)
 
-            assert positions[1]["name"] == "Delta"
-            assert positions[2]["name"] == "DETECTOR_CIRCLE_AXIS_2"
+            assert positions[1]["name"] == "Nu"
+            assert positions[2]["name"] == "Delta"
+            assert positions[3]["name"] == "DETECTOR_CIRCLE_AXIS_2"
         
     def test_get_motor_positions_uses_axis_names_without_name_metadata(self, scan_path):
         converter = RSMConverter()
