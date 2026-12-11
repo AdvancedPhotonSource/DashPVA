@@ -148,11 +148,13 @@ class TestGeometryRefactorEquivalence:
             hkl = h5_file["entry/data/metadata/HKL"]
             axis = hkl.create_group("DETECTOR_CIRCLE_AXIS_2")
             axis.create_dataset("POSITION", data=1)
+            axis = hkl.create_group("DETECTOR_CIRCLE_AXIS_3")
+            axis.create_dataset("POSITION", data=1)
             positions = converter.get_motor_positions(h5_file, frame=0)
 
             assert positions[1]["name"] == "Nu"
             assert positions[2]["name"] == "Delta"
-            assert positions[3]["name"] == "DETECTOR_CIRCLE_AXIS_2"
+            assert positions[3]["name"] == "DETECTOR_CIRCLE_AXIS_3"
         
     def test_get_motor_positions_uses_axis_names_without_name_metadata(self, scan_path):
         converter = RSMConverter()
