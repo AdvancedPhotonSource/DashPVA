@@ -142,6 +142,17 @@ class TestGeometryRefactorEquivalence:
             "units": "deg",
         }
 
+    def test_fallback_name_is_group_when_more_axis_than_fallback_names(self, scan_path):
+        converter = RSMConverter()
+        with h5py.File(scan_path, "r+") as h5_file:
+            hkl = h5_file["entry/data/metadata/HKL"]
+            hkl.create_group("DETECTOR_CIRCLE_AXIS_2")
+    
+            positions = converter.get_motor_positions(h5_file, frame=0)
+
+            assert positions[1]["name"] == "Delta"
+            assert positions[2]["name"] == "DETECTOR_CIRCLE_AXIS_2"
+        
     def test_get_motor_positions_uses_axis_names_without_name_metadata(self, scan_path):
         converter = RSMConverter()
         with h5py.File(scan_path, "r") as h5_file:
