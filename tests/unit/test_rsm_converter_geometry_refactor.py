@@ -146,8 +146,8 @@ class TestGeometryRefactorEquivalence:
         converter = RSMConverter()
         with h5py.File(scan_path, "r+") as h5_file:
             hkl = h5_file["entry/data/metadata/HKL"]
-            hkl.create_group("DETECTOR_CIRCLE_AXIS_2")
-    
+            axis = hkl.create_group("DETECTOR_CIRCLE_AXIS_2")
+            axis.create_dataset("POSITION", data=1)
             positions = converter.get_motor_positions(h5_file, frame=0)
 
             assert positions[1]["name"] == "Delta"
