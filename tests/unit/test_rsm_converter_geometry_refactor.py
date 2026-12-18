@@ -167,7 +167,7 @@ class TestGeometryRefactorEquivalence:
         with h5py.File(scan_path, "r+") as h5_file:
             hkl = h5_file["entry/data/metadata/HKL"]
             hkl.move("SAMPLE_CIRCLE_AXIS_1", "MU")
-            hkl.move("DETECTOR_CIRCLE_AXIS_1", "DELTA")
+            hkl.move("DETECTOR_CIRCLE_AXIS_1", "NU")
             sc_dir, sc_pos, dc_dir, dc_pos = RSMConverter().get_sample_and_detector_circles(
                 h5_file, frame=2
             )
