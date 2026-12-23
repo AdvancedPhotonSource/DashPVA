@@ -21,6 +21,7 @@ from typing import Optional
 
 import h5py
 import numpy as np
+from typing import List, Optional, Sequence, Tuple
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QLabel
 
@@ -41,6 +42,8 @@ class Info2DDock(InformationDockBase):
         segment_name: Optional[str] = "2d",
         dock_area: Qt.DockWidgetArea = Qt.RightDockWidgetArea,
         show: bool = True,
+        positions: list[dict] = [],
+        frames_array: Tuple[List[np.ndarray], List[np.ndarray]] = []
     ):
         super().__init__(title=title, main_window=main_window, segment_name=segment_name, dock_area=dock_area, show=show)
         self.lbl_motor_positions = QLabel("—")
@@ -152,6 +155,17 @@ class Info2DDock(InformationDockBase):
             dx = None
             dy = None
         self.set_axes(dx, dy)
+        
+    def _define_metadata_arrays(self, main_window) -> None:
+        file_path = getattr(main_window, 'current_file_path', None)
+        data = getattr(main_window, 'current_2d_data', None)
+        frame = 0
+        try:
+            with h5py.File(file_path, "r") as h5_file:
+                self.positions = RSMConverter().get_motor_positions(h5_file, frame)
+                self.frames_array = RSMConverter().get_circle_positions_batch(h5_file, 0, data.shape[0])
+        except (OSError, KeyError, TypeError, ValueError):
+            self.positions = []
 
     def _refresh_motor_positions(self, main_window) -> None:
         """Show the selected dataset's current-frame diffraction motors."""
@@ -165,17 +179,13 @@ class Info2DDock(InformationDockBase):
         if not file_path or not selected:
             self.lbl_motor_positions.setText("—")
             return
-        try:
-            with h5py.File(file_path, "r") as h5_file:
-                positions = RSMConverter().get_motor_positions(h5_file, frame)
-        except (OSError, KeyError, TypeError, ValueError):
-            positions = []
         groups = []
-        for role, heading in (("sample", "Sample"), ("detector", "Detector")):
+        for idx, role, heading in ((0, "sample", "Sample"), (1, "detector", "Detector")):
+            filtered_positions = [p for p in self.positions if p["role"] == role]
             values = [
-                f"  {position['name']}: {position['value']:.6g} {position['units']}"
-                for position in positions if position['role'] == role
-            ]
+                f"  {position['name']}: {self.frames_array[idx][j][frame]:.6g} {position['units']}"
+                    for j, position in enumerate(filtered_positions) 
+             ]
             if values:
                 groups.append("\n".join((f"{heading}:", *values)))
         self.lbl_motor_positions.setText("\n".join(groups) or "—")
