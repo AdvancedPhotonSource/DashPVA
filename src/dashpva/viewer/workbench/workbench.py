@@ -1877,6 +1877,8 @@ class WorkbenchWindow(BaseWindow):
                 self.update_status(f"Loaded dataset: {self.selected_dataset_path}")
                 try:
                     if hasattr(self, 'info_2d_dock') and self.info_2d_dock is not None:
+                    #Create positions array and frames_array for info_2d_dock from file_path
+                        self.info_2d_dock._define_metadata_arrays(self)       
                         self.info_2d_dock.refresh()
                 except Exception:
                     pass

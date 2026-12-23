@@ -17,11 +17,14 @@
 # THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # ******************************************************************************************************
 
-from typing import Optional
+from typing import List, Optional, Tuple
 
+import h5py
 import numpy as np
 from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QLabel
 
+from dashpva.utils.rsm_converter import RSMConverter
 from dashpva.viewer.workbench.docks.information_dock_base import InformationDockBase
 
 
@@ -38,14 +41,23 @@ class Info2DDock(InformationDockBase):
         segment_name: Optional[str] = "2d",
         dock_area: Qt.DockWidgetArea = Qt.RightDockWidgetArea,
         show: bool = True,
+        positions: list[dict] = [],
+        frames_array: Tuple[List[np.ndarray], List[np.ndarray]] = []
     ):
         super().__init__(title=title, main_window=main_window, segment_name=segment_name, dock_area=dock_area, show=show)
+        self.lbl_motor_positions = QLabel("—")
+        self.lbl_motor_positions.setWordWrap(True)
+        self.lbl_motor_positions.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.lbl_motor_positions.setToolTip(
+            "Sample and detector motor positions for the displayed frame")
+        self._widget.layout().insertRow(5, "Motor Positions:", self.lbl_motor_positions)
 
     def refresh(self) -> None:
         """Refresh the displayed information based on the main window's 2D state."""
         mw = getattr(self, 'main_window', None)
         if mw is None:
             return
+        self._refresh_motor_positions(mw)
         # Try to keep mouse info consistent when refresh occurs
         try:
             xy = getattr(mw, '_last_hover_xy', None)
@@ -142,3 +154,37 @@ class Info2DDock(InformationDockBase):
             dx = None
             dy = None
         self.set_axes(dx, dy)
+        
+    def _define_metadata_arrays(self, main_window) -> None:
+        file_path = getattr(main_window, 'current_file_path', None)
+        data = getattr(main_window, 'current_2d_data', None)
+        frame = 0
+        try:
+            with h5py.File(file_path, "r") as h5_file:
+                self.positions = RSMConverter().get_motor_positions(h5_file, frame)
+                self.frames_array = RSMConverter().get_circle_positions_batch(h5_file, 0, data.shape[0])
+        except (OSError, KeyError, TypeError, ValueError):
+            self.positions = []
+
+    def _refresh_motor_positions(self, main_window) -> None:
+        """Show the selected dataset's current-frame diffraction motors."""
+        data = getattr(main_window, 'current_2d_data', None)
+        frame = 0
+        if getattr(data, 'ndim', 0) == 3:
+            spinbox = getattr(main_window, 'frame_spinbox', None)
+            frame = int(spinbox.value()) if spinbox is not None else 0
+        file_path = getattr(main_window, 'current_file_path', None)
+        selected = getattr(main_window, 'selected_dataset_path', None)
+        if not file_path or not selected:
+            self.lbl_motor_positions.setText("—")
+            return
+        groups = []
+        for idx, role, heading in ((0, "sample", "Sample"), (1, "detector", "Detector")):
+            filtered_positions = [p for p in self.positions if p["role"] == role]
+            values = [
+                f"  {position['name']}: {self.frames_array[idx][j][frame]:.6g} {position['units']}"
+                    for j, position in enumerate(filtered_positions) 
+             ]
+            if values:
+                groups.append("\n".join((f"{heading}:", *values)))
+        self.lbl_motor_positions.setText("\n".join(groups) or "—")
